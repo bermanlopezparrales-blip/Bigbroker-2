@@ -1,0 +1,361 @@
+@import "tailwindcss";
+@import "./styles/theme-tokens.css";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-brand-gold: #D4AF37;
+  --color-brand-gold-light: #E5C158;
+  --color-brand-terracotta: #A65D3F;
+  --color-brand-whatsapp: #25D366;
+  --color-brand-whatsapp-dark: #128C7E;
+  --color-dark-bg: #050505;
+  --color-dark-surface: #0A0A0A;
+  --color-dark-card: #0E0E0E;
+  --color-dark-border: rgba(255, 255, 255, 0.08);
+}
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--bg-main, #050505);
+  color: var(--text-primary, #E0E0E0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Browser surfaces themed from design palette (Impeccable craft-floor) */
+::selection {
+  background-color: rgba(212, 175, 55, 0.28);
+  color: var(--text-primary, #FFFFFF);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary, #D4AF37);
+  outline-offset: 2px;
+}
+
+/* Editorial Display Voice (Fraunces optical size, solid accessible strokes) */
+.font-editorial-display {
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-variation-settings: "opsz" 72, "SOFT" 30;
+  font-weight: 600 !important;
+  letter-spacing: -0.022em;
+}
+
+/* Tabular numerals for prices, areas, exchange rates & mortgage figures */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   ACCESIBILIDAD Y ALTA LEGIBILIDAD:
+   Titulares generales UI y tarjetas en sans-serif nítida; Hero y cabeceras
+   editoriales con .font-editorial-display
+   ========================================================================== */
+.font-serif-luxury {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Neutralización de grosores ultrafinos que dificultan la visión */
+.font-light,
+.font-extralight,
+.font-thin {
+  font-weight: 500 !important;
+}
+
+h1:not(.font-editorial-display),
+h2:not(.font-editorial-display),
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* ==========================================================================
+   INGENIERÍA DE MOVIMIENTO (EMIL KOWALSKI):
+   Propiedades explícitas (nunca transition: all), hover exclusivo para puntero
+   fino, feedback táctil :active y respeto estricto a prefers-reduced-motion
+   ========================================================================== */
+.property-card-interactive {
+  transition:
+    transform 200ms var(--ease-out-quart),
+    border-color 200ms var(--ease-out-quart),
+    box-shadow 200ms var(--ease-out-quart);
+}
+
+.property-card-interactive:active {
+  transform: scale(0.988);
+}
+
+.property-card-photo {
+  transition: transform 320ms var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .property-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+  }
+  .property-card-interactive:hover .property-card-photo {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes heroAuthoredEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-authored-entrance {
+  animation: heroAuthoredEnter 360ms var(--ease-out-expo) both;
+}
+
+@keyframes modalCardEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.965) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-floating-card {
+  animation: modalCardEnter 220ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.safe-bottom-padding {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 16px));
+}
+
+/* ==========================================================================
+   SAFE AREA SUPERIOR EN DISPOSITIVOS MÓVILES (iOS SAFARI, IPHONE PWA / WEB APP):
+   Garantiza que el encabezado, botones de regreso, cierre de sesión y título
+   queden justo por debajo de la barra de estado de iOS y Dynamic Island,
+   aprovechando al máximo el espacio de la pantalla sin vacíos excesivos.
+   En móviles (< 640px) se utiliza 2.875rem (46px) para un ajuste milimétrico perfecto.
+   ========================================================================== */
+.safe-top-padding,
+.safe-top-header {
+  padding-top: max(env(safe-area-inset-top, 0px), 0px);
+}
+
+.safe-top-header-crm {
+  padding-top: max(env(safe-area-inset-top, 0px), 2.875rem) !important;
+}
+
+@media (min-width: 640px) {
+  .safe-top-header-crm {
+    padding-top: max(env(safe-area-inset-top, 0px), 0px) !important;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  /* Dispositivos iOS (iPhone / iPad) */
+  .safe-top-padding,
+  .safe-top-header {
+    padding-top: max(env(safe-area-inset-top, 0px), 0px);
+  }
+
+  .safe-top-header-crm {
+    padding-top: max(env(safe-area-inset-top, 0px), 2.875rem) !important;
+  }
+
+  /* Modo aplicación instalada en pantalla de inicio / Standalone PWA */
+  @media all and (display-mode: standalone) {
+    .safe-top-padding,
+    .safe-top-header {
+      padding-top: max(env(safe-area-inset-top, 44px), 44px) !important;
+    }
+    .safe-top-header-crm {
+      padding-top: max(env(safe-area-inset-top, 2.875rem), 2.875rem) !important;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .safe-top-header-crm {
+      padding-top: max(env(safe-area-inset-top, 0px), 0px) !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   SCROLL TÁCTIL EN DISPOSITIVOS MÓVILES (iOS SAFARI, ANDROID CHROME):
+   Garantiza que las tarjetas digitales se puedan desplazar arriba y abajo
+   sin bloqueos, congelamientos ni trampas de eventos táctiles.
+   ========================================================================== */
+.agent-vcard-modal-overlay {
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y !important;
+}
+
+.agent-vcard-container,
+.agent-digital-card {
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+
+/* ==========================================================================
+   OPTIMIZACIÓN DE IMPRESIÓN Y EXPORTACIÓN A PDF: EXPEDIENTE LEGAL REGISTRAL
+   Evita que el navegador repita el modal fixed 21 veces por las páginas del CRM
+   y garantiza un expediente limpio de 1 o 2 páginas con fotos, descripción y documentos
+   ========================================================================== */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 10mm 12mm 10mm 12mm;
+  }
+
+  /* Ocultar el árbol completo de la aplicación (CRM) cuando el expediente está activo para imprimir */
+  body.printing-legal-dossier #root,
+  body:has(#legal-dossier-modal-overlay) #root {
+    display: none !important;
+  }
+
+  /* También ocultar cualquier hermano dentro de .crm-themed en caso de renderizado en árbol */
+  .crm-themed > *:not(#legal-dossier-modal-overlay) {
+    display: none !important;
+  }
+
+  body.printing-legal-dossier,
+  body:has(#legal-dossier-modal-overlay) {
+    background: #ffffff !important;
+    color: #111827 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #legal-dossier-modal-overlay {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: auto !important;
+  }
+
+  #legal-dossier-modal-card {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #legal-dossier-printable-content {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  /* Ocultar elementos interactivos de pantalla en la versión impresa */
+  .no-print,
+  #legal-dossier-modal-header,
+  #legal-dossier-modal-footer,
+  .dossier-screen-only {
+    display: none !important;
+  }
+
+  /* Evitar cortes indeseados en tarjetas y bloques clave */
+  .print-break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Preservar colores y fondos nítidos en impresión */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* ==========================================================================
+   REGLA GENERAL UNIVERSAL DE ALTO CONTRASTE (TODAS LAS INSTANCIAS Y TEMAS):
+   Garantiza que cualquier botón o superficie con fondo oscuro tenga SIEMPRE
+   texto blanco/claro (#FFFFFF) y alta legibilidad (WCAG AAA).
+   ========================================================================== */
+.chat-user-bubble,
+.chat-user-bubble *,
+[data-chat-bubble="user"],
+[data-chat-bubble="user"] *,
+.dark-btn-surface,
+.dark-btn-surface *,
+.dark-bubble-surface,
+.dark-bubble-surface *,
+div:is([class*="bg-[#1E3F1A]"], [class*="bg-[#2D5A27]"], [class*="from-[#2D5A27]"], [class*="to-[#1E3F1A]"]),
+div:is([class*="bg-[#1E3F1A]"], [class*="bg-[#2D5A27]"], [class*="from-[#2D5A27]"], [class*="to-[#1E3F1A]"]) :is(span, p, div, b, strong, em, svg, i, h1, h2, h3, h4, h5, h6),
+button:is([class*="bg-[#2D5A27]"], [class*="from-[#2D5A27]"], [class*="bg-[#1E3F1A]"], [class*="to-[#1E3F1A]"], [class*="bg-[#324F23]"], [class*="bg-[#233A1B]"], [class*="bg-[#143823]"], [class*="bg-[#0E3D45]"], [class*="bg-black"], [class*="bg-slate-800"], [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-emerald-700"], [class*="bg-emerald-800"], [class*="bg-emerald-900"], [class*="bg-green-700"], [class*="bg-green-800"], [class*="bg-green-900"]),
+button:is([class*="bg-[#2D5A27]"], [class*="from-[#2D5A27]"], [class*="bg-[#1E3F1A]"], [class*="to-[#1E3F1A]"], [class*="bg-[#324F23]"], [class*="bg-[#233A1B]"], [class*="bg-[#143823]"], [class*="bg-[#0E3D45]"], [class*="bg-black"], [class*="bg-slate-800"], [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-emerald-700"], [class*="bg-emerald-800"], [class*="bg-emerald-900"], [class*="bg-green-700"], [class*="bg-green-800"], [class*="bg-green-900"]) :is(span, p, div, b, strong, em, svg, i) {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+

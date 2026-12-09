@@ -1,0 +1,18 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Sesiones de WhatsApp y archivos temporales/sensibles
+baileys_auth_sessions/
+uploads/
+
+# Empaquetados y archivos pesados de despliegue
+*.zip
+*.tar.gz
+
+deploy-standalone/

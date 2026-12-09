@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrokerFlow — Asistente de Corretaje Inteligente</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 h-screen flex overflow-hidden">
+
+  <!-- BARRA LATERAL (SIDEBAR) -->
+  <aside class="w-80 bg-slate-950 border-r border-slate-800 flex flex-col justify-between hidden md:flex">
+    <div>
+      <!-- Logo y Encabezado -->
+      <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
+            <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg text-white tracking-tight">BrokerFlow</h1>
+            <p class="text-xs text-slate-400">Antigravity Agent SDK</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado del Agente y API Key -->
+      <div class="p-4 mx-4 my-4 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Estado IA</span>
+          <span id="aiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            Verificando...
+          </span>
+        </div>
+        <p id="aiStatusText" class="text-xs text-slate-400 leading-relaxed mb-3">
+          Cargando configuración del agente...
+        </p>
+        <button onclick="toggleApiKeyModal()" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="key" class="w-3.5 h-3.5 text-brand-400"></i>
+          Configurar API Key
+        </button>
+      </div>
+
+      <!-- Acciones Rápidas -->
+      <div class="px-6 py-2">
+        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Consultas Frecuentes</h2>
+        <div class="space-y-2">
+          <button onclick="sendQuickPrompt('¿Cuál es la cobertura y estado de la póliza de Juan Perez?')" 
+            class="w-full text-left p-2.5 rounded-lg text-xs text-slate-300 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-start gap-2.5">
+            <i data-lucide="file-search" class="w-4 h-4 text-brand-400 mt-0.5 shrink-0"></i>
+            <span>Consultar póliza Juan Perez</span>
+          </button>
+          <button onclick="sendQuickPrompt('Cotiza un seguro de Auto para un vehículo valuado en $25,000 USD')" 
+            class="w-full text-left p-2.5 rounded-lg text-xs text-slate-300 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-start gap-2.5">
+            <i data-lucide="calculator" class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0"></i>
+            <span>Cotizar Seguro de Auto ($25k)</span>
+          </button>
+          <button onclick="sendQuickPrompt('Cotiza un seguro de Hogar para una vivienda de $120,000 USD')" 
+            class="w-full text-left p-2.5 rounded-lg text-xs text-slate-300 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-start gap-2.5">
+            <i data-lucide="home" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i>
+            <span>Cotizar Seguro de Hogar</span>
+          </button>
+          <button onclick="sendQuickPrompt('Registra un siniestro para la póliza POL-101 por rotura de parabrisas con un daño estimado de $350 USD')" 
+            class="w-full text-left p-2.5 rounded-lg text-xs text-slate-300 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-start gap-2.5">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 mt-0.5 shrink-0"></i>
+            <span>Registrar siniestro (POL-101)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie de Barra Lateral -->
+    <div class="p-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
+      <span>BrokerFlow v1.0.0</span>
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online</span>
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL DE CHAT -->
+  <main class="flex-1 flex flex-col bg-slate-900 overflow-hidden">
+    <!-- Header móvil / superior -->
+    <header class="h-16 border-b border-slate-800 bg-slate-950/70 backdrop-blur-md px-6 flex items-center justify-between z-10">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></div>
+        <div>
+          <h2 class="font-semibold text-sm text-slate-200">Agente de Corretaje Antigravity</h2>
+          <p class="text-xs text-slate-400">Impulsado por Google Gemini & Function Calling</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="clearChatHistory()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-transparent hover:border-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          Limpiar Chat
+        </button>
+      </div>
+    </header>
+
+    <!-- Historial de Mensajes -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto p-6 space-y-6 chat-scroll">
+      <!-- Mensaje Inicial de Bienvenida -->
+      <div class="flex items-start gap-4 max-w-3xl">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shrink-0 shadow-md shadow-brand-500/10">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-none p-5 shadow-xl text-slate-200 text-sm leading-relaxed space-y-3">
+          <p class="font-semibold text-brand-300">¡Hola! Soy tu Asistente Inteligente de BrokerFlow.</p>
+          <p>Estoy conectado al <strong>SDK de Agentes de Antigravity</strong> y puedo ayudarte en tiempo real con:</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong>Consultas de Pólizas:</strong> Buscar coberturas, deducibles y asegurados.</li>
+            <li><strong>Cotizaciones Instantáneas:</strong> Autos, Hogar, Vida y Salud.</li>
+            <li><strong>Gestión de Siniestros:</strong> Registro y seguimiento de reclamaciones.</li>
+          </ul>
+          <p class="text-xs text-slate-400 pt-1 border-t border-slate-700/40">
+            Puedes escribir una pregunta abajo o seleccionar una de las consultas de la barra lateral.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicador de "Escribiendo..." -->
+    <div id="typingIndicator" class="px-6 py-2 hidden">
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <div class="w-6 h-6 rounded-lg bg-brand-600/30 flex items-center justify-center text-brand-400">
+          <i data-lucide="cpu" class="w-3.5 h-3.5 animate-spin"></i>
+        </div>
+        <span>El agente está razonando y ejecutando herramientas...</span>
+      </div>
+    </div>
+
+    <!-- Caja de Entrada de Texto -->
+    <div class="p-4 bg-slate-950 border-t border-slate-800">
+      <form id="chatForm" onsubmit="handleSendMessage(event)" class="max-w-4xl mx-auto flex gap-3 items-end">
+        <div class="flex-1 relative bg-slate-900 border border-slate-700 rounded-2xl focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 transition shadow-inner">
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="Pregúntale al agente sobre pólizas, cotizaciones o siniestros..."
+            class="w-full bg-transparent text-slate-100 placeholder-slate-500 text-sm p-3.5 max-h-32 resize-none focus:outline-none"
+            onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); handleSendMessage(event); }"
+          ></textarea>
+        </div>
+        <button
+          type="submit"
+          id="sendBtn"
+          class="h-12 px-5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white rounded-2xl font-medium text-sm flex items-center gap-2 shadow-lg shadow-brand-500/20 active:scale-95 transition"
+        >
+          <span>Enviar</span>
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- MODAL: Configurar API Key -->
+  <div id="apiKeyModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+      <button onclick="toggleApiKeyModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-200">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
+          <i data-lucide="key" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-white">Configurar Gemini API Key</h3>
+          <p class="text-xs text-slate-400">Conecta tu cuenta de Google AI Studio</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+        Ingresa tu clave de <a href="https://aistudio.google.com/" target="_blank" class="text-brand-400 hover:underline">Google AI Studio</a> para activar el modelo <strong>gemini-2.5-flash</strong> con razonamiento completo.
+      </p>
+
+      <div class="space-y-3 mb-5">
+        <label class="block text-xs font-semibold text-slate-300">GEMINI_API_KEY</label>
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="AIzaSy..."
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-500"
+        />
+        <div id="apiKeyFeedback" class="text-xs hidden"></div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="toggleApiKeyModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+          Cancelar
+        </button>
+        <button onclick="saveApiKey()" id="saveKeyBtn" class="px-5 py-2 rounded-xl text-xs font-medium bg-brand-600 hover:bg-brand-500 text-white transition flex items-center gap-1.5 shadow-md shadow-brand-500/20">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          Guardar Clave
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LÓGICA JAVASCRIPT DEL CLIENTE -->
+  <script>
+    // Inicializar iconos
+    lucide.createIcons();
+
+    let conversationHistory = [];
+
+    // Consultar estado inicial del servidor y API key
+    async function checkAgentStatus() {
+      try {
+        const res = await fetch('/api/agent/status');
+        const data = await res.json();
+        
+        const badge = document.getElementById('aiStatusBadge');
+        const text = document.getElementById('aiStatusText');
+
+        if (data.hasRealKey) {
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Gemini AI Activo';
+          text.textContent = `Conectado al modelo ${data.model} vía Google AI Studio.`;
+        } else {
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Modo Simulado';
+          text.textContent = 'Configura tu clave para habilitar respuestas con IA en tiempo real.';
+        }
+      } catch (err) {
+        console.error('Error al verificar estado:', err);
+      }
+    }
+
+    checkAgentStatus();
+
+    // Enviar mensaje
+    async function handleSendMessage(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('messageInput');
+      const message = input.value.trim();
+      if (!message) return;
+
+      input.value = '';
+      appendUserMessage(message);
+
+      // Mostrar typing indicator
+      const typing = document.getElementById('typingIndicator');
+      typing.classList.remove('hidden');
+      scrollChatToBottom();
+
+      try {
+        const res = await fetch('/api/agent/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, history: conversationHistory })
+        });
+
+        const data = await res.json();
+        typing.classList.add('hidden');
+
+        if (data.reply) {
+          appendBotMessage(data.reply, data.executedTools);
+          // Actualizar historial local
+          conversationHistory.push({ role: 'user', parts: [{ text: message }] });
+          conversationHistory.push({ role: 'model', parts: [{ text: data.reply }] });
+        } else {
+          appendBotMessage("⚠️ Ocurrió un error al procesar tu solicitud: " + (data.error || 'Desconocido'));
+        }
+      } catch (err) {
+        typing.classList.add('hidden');
+        appendBotMessage("❌ Error al conectar con el servidor de BrokerFlow.");
+        console.error(err);
+      }
+
+      scrollChatToBottom();
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('messageInput').value = text;
+      handleSendMessage();
+    }
+
+    function appendUserMessage(text) {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = "flex items-start justify-end gap-3 max-w-3xl ml-auto";
+      div.innerHTML = `
+        <div class="bg-brand-600 text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-md text-sm leading-relaxed max-w-lg">
+          <p>${escapeHtml(text)}</p>
+        </div>
+        <div class="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center shrink-0 text-slate-300">
+          <i data-lucide="user" class="w-4 h-4"></i>
+        </div>
+      `;
+      container.appendChild(div);
+      lucide.createIcons();
+    }
+
+    function appendBotMessage(text, executedTools = []) {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = "flex items-start gap-4 max-w-3xl";
+
+      let toolsHtml = '';
+      if (executedTools && executedTools.length > 0) {
+        toolsHtml = `
+          <div class="mb-3 flex flex-wrap gap-2">
+            ${executedTools.map(t => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-900 border border-slate-700 text-brand-300">
+                <i data-lucide="wrench" class="w-3 h-3 text-brand-400"></i>
+                Herramienta: ${escapeHtml(t.name)}
+              </span>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Convertir saltos de línea en párrafos
+      const formattedText = text.replace(/\n/g, '<br/>');
+
+      div.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shrink-0 shadow-md shadow-brand-500/10">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-none p-5 shadow-xl text-slate-200 text-sm leading-relaxed max-w-2xl">
+          ${toolsHtml}
+          <div>${formattedText}</div>
+        </div>
+      `;
+      container.appendChild(div);
+      lucide.createIcons();
+      scrollChatToBottom();
+    }
+
+    function scrollChatToBottom() {
+      const container = document.getElementById('chatMessages');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearChatHistory() {
+      conversationHistory = [];
+      const container = document.getElementById('chatMessages');
+      container.innerHTML = `
+        <div class="flex items-start gap-4 max-w-3xl">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shrink-0 shadow-md">
+            <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-none p-5 text-slate-200 text-sm">
+            <p class="font-semibold text-brand-300">Historial reiniciado.</p>
+            <p class="text-xs text-slate-400 mt-1">¿En qué puedo asistirte ahora?</p>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function toggleApiKeyModal() {
+      const modal = document.getElementById('apiKeyModal');
+      modal.classList.toggle('hidden');
+    }
+
+    async function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      const feedback = document.getElementById('apiKeyFeedback');
+      const saveBtn = document.getElementById('saveKeyBtn');
+
+      if (!key) {
+        feedback.className = "text-xs text-rose-400";
+        feedback.textContent = "Por favor ingresa una clave de API válida.";
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Guardando...";
+
+      try {
+        const res = await fetch('/api/config/api-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ apiKey: key })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          feedback.className = "text-xs text-emerald-400";
+          feedback.textContent = "¡Clave guardada con éxito! Reiniciando agente...";
+          feedback.classList.remove('hidden');
+
+          setTimeout(() => {
+            toggleApiKeyModal();
+            checkAgentStatus();
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i> Guardar Clave';
+            lucide.createIcons();
+          }, 1200);
+        } else {
+          throw new Error(data.error || 'Error al guardar');
+        }
+      } catch (err) {
+        feedback.className = "text-xs text-rose-400";
+        feedback.textContent = "Error al guardar la clave: " + err.message;
+        feedback.classList.remove('hidden');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i> Guardar Clave';
+        lucide.createIcons();
+      }
+    }
+
+    function escapeHtml(string) {
+      return String(string).replace(/[&<>"']/g, function (s) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+      });
+    }
+  </script>
+</body>
+</html>

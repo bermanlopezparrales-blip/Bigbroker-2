@@ -1,0 +1,1423 @@
+/**
+ * ============================================================================
+ * DESIGN TOKENS & CLOSED THEME CATALOG FOR REAL ESTATE LISTINGS & CRM
+ * ============================================================================
+ * 
+ * Reglas de Contraste y Accesibilidad (WCAG 2.1 AA / AAA):
+ * - --text-primary: Contraste garantizado ≥ 7:1 contra --bg-surface y --bg-main
+ * - --text-secondary: Contraste garantizado ≥ 4.5:1 (idealmente ≥ 7:1)
+ * - --accent-contrast: Contraste garantizado ≥ 4.5:1 contra --accent-primary
+ * - Paletas estrictamente cerradas: sin selectores de color libres arbitrarios.
+ */
+
+:root {
+  /* Identificador: Dark Luxury Terravia (Color por Defecto) */
+  --theme-name: "Dark Luxury";
+  --theme-mode: "dark";
+
+  /* 1. Fondos y Superficies por Defecto */
+  --bg-main: #050505;             /* Negro noche profundo original */
+  --bg-surface: #0A0A0A;          /* Superficie carbón de lujo para tarjetas */
+  --bg-surface-raised: #141414;   /* Capa elevada para cabeceras y modales */
+  --border-subtle: rgba(255, 255, 255, 0.09); /* Delicada línea de contraste */
+
+  /* 2. Jerarquía Tipográfica */
+  --text-primary: #FFFFFF;        /* Blanco nítido de alta legibilidad */
+  --text-secondary: #94A3B8;      /* Gris plata suave */
+
+  /* 3. Acentos de Marca y Acciones */
+  --accent-primary: #D4AF37;      /* Dorado inmobiliario premium */
+  --accent-primary-hover: #E5C158;
+  --accent-contrast: #050505;     /* Contraste oscuro sobre dorado */
+
+  /* 4. Badges y Etiquetas de Estado */
+  --badge-tag-bg: rgba(212, 175, 55, 0.15);
+  --badge-tag-text: #D4AF37;
+  --badge-featured-bg: rgba(212, 175, 55, 0.25);
+  --badge-featured-text: #E5C158;
+
+  /* 5. Cintas de Encabezado y Pie de Página Dinámicas */
+  --ribbon-bg: #0B0F17;
+  --ribbon-border: #1C2636;
+  --ribbon-text: #F1F5F9;
+  --ribbon-accent: #D4AF37;
+  --footer-stripe-gradient: linear-gradient(90deg, #0B0F17 0%, #D4AF37 50%, #0B0F17 100%);
+
+  /* Sombra refinada */
+  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.6), 0 2px 6px -1px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="corporate-blue"] {
+  /* Identificador: Corporativo Clásico (Clean Blue) */
+  --theme-name: "Corporativo Clásico";
+  --theme-mode: "light";
+
+  /* 1. Fondos y Superficies */
+  --bg-main: #F4F6F9;             /* Fondo neutro perla suave */
+  --bg-surface: #FFFFFF;          /* Blanco puro para tarjetas de listings y modales */
+  --bg-surface-raised: #FFFFFF;   /* Cabeceras, popovers y menús elevados */
+  --border-subtle: #E2E8F0;       /* Separadores y bordes nítidos de alta definición */
+
+  /* 2. Jerarquía Tipográfica */
+  --text-primary: #0F172A;        /* Carbón Slate profundo (Contraste 15.6:1 contra blanco) */
+  --text-secondary: #475569;      /* Gris azulado medio (Contraste 7.1:1 contra blanco) */
+
+  /* 3. Acentos de Marca y Acciones */
+  --accent-primary: #1E40AF;      /* Azul marino institucional profundo */
+  --accent-primary-hover: #1D4ED8;
+  --accent-contrast: #FFFFFF;     /* Texto blanco nítido (Contraste 8.5:1) */
+
+  /* 4. Badges y Etiquetas de Estado (ej. "En Venta", "Apartado") */
+  --badge-tag-bg: #DBEAFE;        /* Azul claro sutil */
+  --badge-tag-text: #1E3A8A;      /* Azul marino oscuro legible */
+  --badge-featured-bg: #FEF3C7;   /* Ámbar tenue para destacados */
+  --badge-featured-text: #92400E;
+
+  /* 5. Cintas de Encabezado y Pie de Página Dinámicas */
+  --ribbon-bg: #1E3A8A;
+  --ribbon-border: #172554;
+  --ribbon-text: #FFFFFF;
+  --ribbon-accent: #93C5FD;
+  --footer-stripe-gradient: linear-gradient(90deg, #172554 0%, #1E40AF 50%, #172554 100%);
+
+  /* Sombra refinada */
+  --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+/* ==========================================================================
+   TEMA B: Cálido Inmobiliario (Warm Sand & Terracotta)
+   ========================================================================== */
+[data-theme="warm-sand"] {
+  --theme-name: "Cálido Inmobiliario";
+  --theme-mode: "light";
+
+  --bg-main: #FAF7F2;             /* Crema arena suave */
+  --bg-surface: #FFFFFF;          /* Blanco marfil cálido */
+  --bg-surface-raised: #F5EFE6;   /* Capa elevada cálida */
+  --border-subtle: #E7DDD0;       /* Borde suave tono arena */
+
+  --text-primary: #29211D;        /* Carbón pardo tostado (Contraste 14.2:1) */
+  --text-secondary: #6B5B52;      /* Café tierra medio (Contraste 7.2:1) */
+
+  --accent-primary: #B45309;      /* Terracota / Ámbar quemado sofisticado */
+  --accent-primary-hover: #9A3412;
+  --accent-contrast: #FFFFFF;     /* Blanco nítido (Contraste 4.9:1) */
+
+  --badge-tag-bg: #FEF3C7;        /* Tono miel suave */
+  --badge-tag-text: #78350F;      /* Café ámbar oscuro */
+  --badge-featured-bg: #FFEDD5;
+  --badge-featured-text: #9A3412;
+
+  /* 5. Cintas de Encabezado y Pie de Página Dinámicas */
+  --ribbon-bg: #7C2D12;
+  --ribbon-border: #65250D;
+  --ribbon-text: #FFFFFF;
+  --ribbon-accent: #FDE68A;
+  --footer-stripe-gradient: linear-gradient(90deg, #65250D 0%, #B45309 50%, #65250D 100%);
+
+  --card-shadow: 0 4px 20px -2px rgba(41, 33, 29, 0.07), 0 2px 6px -1px rgba(41, 33, 29, 0.03);
+}
+
+/* ==========================================================================
+   TEMA C: Esmeralda Eco/Naturaleza (Forest & Mint)
+   ========================================================================== */
+[data-theme="emerald-forest"] {
+  --theme-name: "Esmeralda Eco";
+  --theme-mode: "light";
+
+  --bg-main: #F1F6F3;             /* Gris verdoso tenue natural */
+  --bg-surface: #FFFFFF;          /* Blanco nítido */
+  --bg-surface-raised: #E8F0EB;   /* Superficie con matiz salvia */
+  --border-subtle: #D2DFD6;       /* Borde suave orgánico */
+
+  --text-primary: #12241A;        /* Verde carbón ultra profundo (Contraste 15.2:1) */
+  --text-secondary: #415648;      /* Verde pizarra legible (Contraste 7.3:1) */
+
+  --accent-primary: #166534;      /* Verde bosque oscuro corporativo */
+  --accent-primary-hover: #14532D;
+  --accent-contrast: #FFFFFF;     /* Blanco (Contraste 7.4:1) */
+
+  --badge-tag-bg: #DCFCE7;        /* Verde menta suave */
+  --badge-tag-text: #14532D;      /* Verde bosque profundo */
+  --badge-featured-bg: #FEF9C3;
+  --badge-featured-text: #854D0E;
+
+  /* 5. Cintas de Encabezado y Pie de Página Dinámicas */
+  --ribbon-bg: #14532D;
+  --ribbon-border: #052E16;
+  --ribbon-text: #FFFFFF;
+  --ribbon-accent: #86EFAC;
+  --footer-stripe-gradient: linear-gradient(90deg, #052E16 0%, #166534 50%, #052E16 100%);
+
+  --card-shadow: 0 4px 20px -2px rgba(18, 36, 26, 0.07), 0 2px 6px -1px rgba(18, 36, 26, 0.03);
+}
+
+/* ==========================================================================
+   TEMA D: Monocromático Editorial (Slate & Pure White)
+   ========================================================================== */
+[data-theme="editorial-slate"] {
+  --theme-name: "Monocromático Editorial";
+  --theme-mode: "light";
+
+  --bg-main: #F8FAFC;             /* Gris pizarra clarísimo */
+  --bg-surface: #FFFFFF;          /* Blanco puro */
+  --bg-surface-raised: #F1F5F9;   /* Capa elevada gris perla */
+  --border-subtle: #CBD5E1;       /* Bordes definidos estilo editorial */
+
+  --text-primary: #090D14;        /* Negro editorial casi puro (Contraste 18.2:1) */
+  --text-secondary: #475569;      /* Gris grafito medio (Contraste 7.1:1) */
+
+  --accent-primary: #1E293B;      /* Grafito oscuro de lujo */
+  --accent-primary-hover: #0F172A;
+  --accent-contrast: #FFFFFF;     /* Blanco nítido (Contraste 12.8:1) */
+
+  --badge-tag-bg: #E2E8F0;        /* Gris neutro frío */
+  --badge-tag-text: #0F172A;      /* Carbón */
+  --badge-featured-bg: #0F172A;
+  --badge-featured-text: #FFFFFF;
+
+  /* 5. Cintas de Encabezado y Pie de Página Dinámicas (Sin verde, estilo editorial) */
+  --ribbon-bg: #1E293B;
+  --ribbon-border: #0F172A;
+  --ribbon-text: #F8FAFC;
+  --ribbon-accent: #CBD5E1;
+  --footer-stripe-gradient: linear-gradient(90deg, #0F172A 0%, #475569 50%, #0F172A 100%);
+
+  --card-shadow: 0 4px 20px -2px rgba(9, 13, 20, 0.08), 0 2px 6px -1px rgba(9, 13, 20, 0.04);
+}
+
+/* ==========================================================================
+   TEMA E: Dark Mode Ejecutivo (Obsidian Navy)
+   ========================================================================== */
+[data-theme="obsidian-navy"] {
+  --theme-name: "Dark Mode Ejecutivo";
+  --theme-mode: "dark";
+
+  --bg-main: #0B0F17;             /* Gris noche profundo (anti-fatiga ocular, no #000) */
+  --bg-surface: #141C28;          /* Gris petróleo elevado */
+  --bg-surface-raised: #1C2636;   /* Capa superior para modales y menús */
+  --border-subtle: rgba(255, 255, 255, 0.09); /* Delicada línea de contraste */
+
+  --text-primary: #F1F5F9;        /* Plata brillante (Contraste 13.8:1 contra superficie) */
+  --text-secondary: #94A3B8;      /* Gris plata suave (Contraste 7.2:1 contra superficie) */
+
+  --accent-primary: #D4AF37;      /* Dorado inmobiliario premium / cian cálido */
+  --accent-primary-hover: #E5C158;
+  --accent-contrast: #0B0F17;     /* Carbón obsidian de alto contraste (Contraste 9.4:1) */
+
+  --badge-tag-bg: rgba(212, 175, 55, 0.16);
+  --badge-tag-text: #F3E8B5;
+  --badge-featured-bg: rgba(59, 130, 246, 0.2);
+  --badge-featured-text: #93C5FD;
+
+  /* 5. Cintas de Encabezado y Pie de Página Dinámicas (Sin verde, noche y oro) */
+  --ribbon-bg: #0B0F17;
+  --ribbon-border: #1C2636;
+  --ribbon-text: #F1F5F9;
+  --ribbon-accent: #D4AF37;
+  --footer-stripe-gradient: linear-gradient(90deg, #0B0F17 0%, #D4AF37 50%, #0B0F17 100%);
+
+  --card-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 2px 8px -1px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   TEMA F: Verde Natural (Paleta Oficial Terravía Real Estate)
+   ========================================================================== */
+[data-theme="terravia-organic"] {
+  --theme-name: "Verde Natural";
+  --theme-mode: "light";
+
+  /* 1. Fondos y Superficies de Alta Fidelidad */
+  --bg-main: #FAF7F2;             /* Arena marfil suave */
+  --bg-surface: #FFFFFF;          /* Blanco puro para tarjetas, modales y tablas */
+  --bg-surface-raised: #F4EFE6;   /* Capa elevada arena cálida para cabeceras y paneles */
+  --border-subtle: #D8CCA8;       /* Borde suave arena/marfil visible y refinado */
+
+  /* 2. Jerarquía Tipográfica de Alto Contraste (Cero textos desvanecidos) */
+  --text-primary: #0E3D45;        /* Azul petróleo profundo (Contraste 14.5:1 contra blanco) */
+  --text-secondary: #22362C;      /* Carbón bosque oscuro (Contraste 11.2:1 contra blanco) */
+  --text-muted: #2D4A3E;          /* Verde pizarra oscuro (Contraste 8.5:1 contra blanco) */
+
+  /* 3. Acentos de Marca Oficiales de Terravía */
+  --accent-primary: #324F23;      /* Verde bosque profundo oficial (#324F23) */
+  --accent-primary-hover: #263E1A;
+  --accent-contrast: #FFFFFF;     /* Blanco nítido sobre verde bosque (Contraste 9.5:1) */
+
+  /* 4. Colores Clave de Marca (Tokens Terravía) */
+  --brand-terravia-green: #324F23;
+  --brand-terravia-sage: #667C34;
+  --brand-terravia-teal: #0E3D45;
+  --brand-terravia-gold: #CF8B39;
+  --brand-terravia-sand: #E3CDA4;
+  --brand-terravia-terracotta: #A64A1A;
+
+  /* 5. Badges con Legibilidad Garantizada */
+  --badge-tag-bg: #E8F0E4;        /* Fondo salvia muy claro */
+  --badge-tag-text: #1C3B14;      /* Verde oscuro visible (Contraste > 7:1) */
+  --badge-featured-bg: #FEF3C7;   /* Ámbar miel suave */
+  --badge-featured-text: #78350F; /* Ocre tostado oscuro (Contraste > 7:1) */
+
+  /* 6. Cintas de Encabezado y Pie de Página Dinámicas (Verde Bosque Oficial & Dorado Ocre) */
+  --ribbon-bg: #28421E;
+  --ribbon-border: #1F3316;
+  --ribbon-text: #FFFFFF;
+  --ribbon-accent: #CF8B39;
+  --footer-stripe-gradient: linear-gradient(90deg, #1F3316 0%, #324F23 50%, #1F3316 100%);
+
+  --card-shadow: 0 4px 20px -2px rgba(14, 61, 69, 0.08), 0 2px 6px -1px rgba(14, 61, 69, 0.04);
+
+  /* 7. Tipografías Oficiales de Marca (Alta legibilidad para accesibilidad visual) */
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+[data-theme="terravia-organic"] .font-serif-luxury {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   ADAPTACIÓN PROFUNDA PARA TERRAVÍA ORGÁNICO (PÚBLICO Y CRM PRIVADO)
+   Garantiza contraste superior, fondos cálidos y cero textos desvanecidos
+   ========================================================================== */
+[data-theme="terravia-organic"] body {
+  background-color: #FAF7F2 !important;
+  color: #0E3D45 !important;
+}
+
+/* Adaptación de fondos oscuros a superficies claras y cálidas */
+[data-theme="terravia-organic"] .bg-\[\#050505\] {
+  background-color: #FAF7F2 !important;
+  color: #0E3D45 !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#0A0A0A\] {
+  background-color: #FFFFFF !important;
+  color: #0E3D45 !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#141414\] {
+  background-color: #F4EFE6 !important;
+  color: #0E3D45 !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#0E0E0E\] {
+  background-color: #FFFFFF !important;
+  color: #0E3D45 !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#111111\] {
+  background-color: #F4EFE6 !important;
+  color: #0E3D45 !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#1A1A1A\] {
+  background-color: #EFE7DA !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#121212\] {
+  background-color: #F8F4EC !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#0F0D06\],
+[data-theme="terravia-organic"] .bg-\[\#0C0C0C\],
+[data-theme="terravia-organic"] .bg-\[\#0c0c0c\],
+[data-theme="terravia-organic"] .bg-\[\#080808\],
+[data-theme="terravia-organic"] .bg-\[\#070707\],
+[data-theme="terravia-organic"] .bg-\[\#0A0D12\],
+[data-theme="terravia-organic"] .bg-\[\#161616\],
+[data-theme="terravia-organic"] .bg-\[\#1e1e1e\],
+[data-theme="terravia-organic"] .bg-\[\#181818\],
+[data-theme="terravia-organic"] .bg-\[\#1f1f1f\],
+[data-theme="terravia-organic"] .bg-\[\#0C0D14\],
+[data-theme="terravia-organic"] .bg-\[\#12131C\],
+[data-theme="terravia-organic"] .bg-\[\#12141F\],
+[data-theme="terravia-organic"] .bg-\[\#151515\],
+[data-theme="terravia-organic"] .bg-\[\#1b1e2e\],
+[data-theme="terravia-organic"] .bg-\[\#0e1017\],
+[data-theme="terravia-organic"] .bg-\[\#08090E\],
+[data-theme="terravia-organic"] .bg-neutral-900,
+[data-theme="terravia-organic"] .bg-neutral-950,
+[data-theme="terravia-organic"] .bg-slate-900,
+[data-theme="terravia-organic"] .bg-slate-950 {
+  background-color: #FFFFFF !important;
+  color: #0E3D45 !important;
+}
+
+[data-theme="terravia-organic"] .bg-neutral-800,
+[data-theme="terravia-organic"] .bg-slate-800 {
+  background-color: #F4EFE6 !important;
+  color: #0E3D45 !important;
+}
+
+/* Modales y backdrops oscuros */
+[data-theme="terravia-organic"] .fixed.inset-0.bg-black\/80,
+[data-theme="terravia-organic"] .fixed.inset-0.bg-black\/70,
+[data-theme="terravia-organic"] .fixed.inset-0.bg-black\/60,
+[data-theme="terravia-organic"] .fixed.inset-0.bg-black\/90 {
+  background-color: rgba(14, 61, 69, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+[data-theme="terravia-organic"] .bg-black,
+[data-theme="terravia-organic"] .bg-black\/80,
+[data-theme="terravia-organic"] .bg-black\/90,
+[data-theme="terravia-organic"] .bg-black\/60,
+[data-theme="terravia-organic"] .bg-black\/50,
+[data-theme="terravia-organic"] .bg-black\/40 {
+  background-color: rgba(250, 247, 242, 0.95) !important;
+  color: #0E3D45 !important;
+}
+
+/* Tablas y filas en CRM */
+[data-theme="terravia-organic"] tr:hover {
+  background-color: #F8F4EC !important;
+}
+[data-theme="terravia-organic"] thead {
+  background-color: #F4EFE6 !important;
+  color: #0E3D45 !important;
+}
+
+/* Botones principales de acción */
+[data-theme="terravia-organic"] .bg-gradient-to-r.from-\[\#D4AF37\],
+[data-theme="terravia-organic"] button.bg-\[\#D4AF37\] {
+  background: linear-gradient(135deg, #324F23 0%, #263E1A 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #324F23 !important;
+}
+[data-theme="terravia-organic"] .bg-gradient-to-r.from-\[\#D4AF37\] *,
+[data-theme="terravia-organic"] button.bg-\[\#D4AF37\] * {
+  color: #FFFFFF !important;
+}
+
+/* Encabezados y barras de navegación */
+[data-theme="terravia-organic"] header.bg-\[\#050505\]\/90,
+[data-theme="terravia-organic"] header.bg-\[var\(--bg-surface-raised\)\]\/95 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-bottom-color: #D8CCA8 !important;
+}
+
+/* Bordes y divisores: siempre visibles en arena cálido */
+[data-theme="terravia-organic"] .border-white\/10,
+[data-theme="terravia-organic"] .border-white\/5,
+[data-theme="terravia-organic"] .border-white\/15,
+[data-theme="terravia-organic"] .border-white\/20,
+[data-theme="terravia-organic"] .border-neutral-800,
+[data-theme="terravia-organic"] .border-slate-800 {
+  border-color: #D8CCA8 !important;
+}
+
+/* Corrección de contraste tipográfico: textos principales oscuros y nítidos */
+[data-theme="terravia-organic"] .text-\[\#E0E0E0\] {
+  color: #0E3D45 !important;
+}
+[data-theme="terravia-organic"] h1.text-white:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble):not(.chat-user-bubble *):not([data-chat-bubble="user"]):not([data-chat-bubble="user"] *):not(button *):not([class*="from-[#2D5A27]"] *):not([class*="bg-[#2D5A27]"] *):not([class*="to-[#1E3F1A]"] *):not([class*="bg-[#1E3F1A]"] *):not([class*="bg-[#324F23]"] *):not([class*="bg-[#233A1B]"] *):not([class*="bg-[#143823]"] *):not([class*="bg-[#0E3D45]"] *):not(.dark-btn-surface *):not(.dark-bubble-surface *),
+[data-theme="terravia-organic"] h2.text-white:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble):not(.chat-user-bubble *):not([data-chat-bubble="user"]):not([data-chat-bubble="user"] *):not(button *):not([class*="from-[#2D5A27]"] *):not([class*="bg-[#2D5A27]"] *):not([class*="to-[#1E3F1A]"] *):not([class*="bg-[#1E3F1A]"] *):not([class*="bg-[#324F23]"] *):not([class*="bg-[#233A1B]"] *):not([class*="bg-[#143823]"] *):not([class*="bg-[#0E3D45]"] *):not(.dark-btn-surface *):not(.dark-bubble-surface *),
+[data-theme="terravia-organic"] h3.text-white:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble):not(.chat-user-bubble *):not([data-chat-bubble="user"]):not([data-chat-bubble="user"] *):not(button *):not([class*="from-[#2D5A27]"] *):not([class*="bg-[#2D5A27]"] *):not([class*="to-[#1E3F1A]"] *):not([class*="bg-[#1E3F1A]"] *):not([class*="bg-[#324F23]"] *):not([class*="bg-[#233A1B]"] *):not([class*="bg-[#143823]"] *):not([class*="bg-[#0E3D45]"] *):not(.dark-btn-surface *):not(.dark-bubble-surface *),
+[data-theme="terravia-organic"] h4.text-white:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble):not(.chat-user-bubble *):not([data-chat-bubble="user"]):not([data-chat-bubble="user"] *):not(button *):not([class*="from-[#2D5A27]"] *):not([class*="bg-[#2D5A27]"] *):not([class*="to-[#1E3F1A]"] *):not([class*="bg-[#1E3F1A]"] *):not([class*="bg-[#324F23]"] *):not([class*="bg-[#233A1B]"] *):not([class*="bg-[#143823]"] *):not([class*="bg-[#0E3D45]"] *):not(.dark-btn-surface *):not(.dark-bubble-surface *),
+[data-theme="terravia-organic"] p.text-white:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble):not(.chat-user-bubble *):not([data-chat-bubble="user"]):not([data-chat-bubble="user"] *):not(button *):not([class*="from-[#2D5A27]"] *):not([class*="bg-[#2D5A27]"] *):not([class*="to-[#1E3F1A]"] *):not([class*="bg-[#1E3F1A]"] *):not([class*="bg-[#324F23]"] *):not([class*="bg-[#233A1B]"] *):not([class*="bg-[#143823]"] *):not([class*="bg-[#0E3D45]"] *):not(.dark-btn-surface *):not(.dark-bubble-surface *),
+[data-theme="terravia-organic"] span.text-white:not(.btn-white-txt):not(.filter-tab-active):not([data-active="true"]):not(.active-txt-white):not(.filter-tab-active *):not([data-active="true"] *):not(#public-filter-search-btn *):not(button.bg-\[\#324F23\] *):not(button.bg-\[\#233A1B\] *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble):not(.chat-user-bubble *):not([data-chat-bubble="user"]):not([data-chat-bubble="user"] *):not(button *):not([class*="from-[#2D5A27]"] *):not([class*="bg-[#2D5A27]"] *):not([class*="to-[#1E3F1A]"] *):not([class*="bg-[#1E3F1A]"] *):not([class*="bg-[#324F23]"] *):not([class*="bg-[#233A1B]"] *):not([class*="bg-[#143823]"] *):not([class*="bg-[#0E3D45]"] *):not(.dark-btn-surface *):not(.dark-bubble-surface *),
+[data-theme="terravia-organic"] div.text-white:not(.btn-white-txt):not(.filter-tab-active):not([data-active="true"]):not(.active-txt-white):not(.filter-tab-active *):not([data-active="true"] *):not(#public-filter-search-btn *):not(button.bg-\[\#324F23\] *):not(button.bg-\[\#233A1B\] *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble):not(.chat-user-bubble *):not([data-chat-bubble="user"]):not([data-chat-bubble="user"] *):not(button *):not([class*="from-[#2D5A27]"] *):not([class*="bg-[#2D5A27]"] *):not([class*="to-[#1E3F1A]"] *):not([class*="bg-[#1E3F1A]"] *):not([class*="bg-[#324F23]"] *):not([class*="bg-[#233A1B]"] *):not([class*="bg-[#143823]"] *):not([class*="bg-[#0E3D45]"] *):not(.dark-btn-surface *):not(.dark-bubble-surface *) {
+  color: #0E3D45 !important;
+}
+
+/* Textos secundarios y atenuados: Carbón Bosque (#22362C) para nitidez absoluta sin desvanecerse */
+[data-theme="terravia-organic"] .text-white\/90:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-white\/80:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-white\/70:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-white\/60:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-white\/50:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-white\/40:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-white\/30:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-white\/20:not([data-active="true"]):not(.active-txt-white):not([data-active="true"] *):not(.filter-tab-active *):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-slate-400:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-slate-300:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-slate-200:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-neutral-400:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-neutral-300:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-gray-400:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-gray-300:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-gray-200:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-zinc-400:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *),
+[data-theme="terravia-organic"] .text-zinc-300:not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *):not(.chat-user-bubble *):not([data-chat-bubble="user"] *):not(.dark-bubble-surface *):not(.dark-btn-surface *) {
+  color: #22362C !important;
+  font-weight: 500 !important;
+}
+
+/* Textos pequeños y labels: siempre legibles en Verde Bosque (#324F23) sobre fondos claros, pero BLANCO sobre botones activos y fotos */
+[data-theme="terravia-organic"] .text-\[10px\].uppercase:not(.filter-tab-active):not([data-active="true"]):not(.filter-tab-active *):not([data-active="true"] *):not(#public-filter-search-btn *):not(.btn-solid-txt):not(.text-white):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *),
+[data-theme="terravia-organic"] .text-xs.uppercase:not(.filter-tab-active):not([data-active="true"]):not(.filter-tab-active *):not([data-active="true"] *):not(#public-filter-search-btn *):not(.btn-solid-txt):not(.text-white):not(.on-image-overlay *):not(.property-media-overlay *):not([data-media-overlay="true"] *):not(.agent-digital-card *):not(.agent-vcard-container *) {
+  color: #324F23 !important;
+  font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   REGLAS MAESTRAS DE CONTRASTE ACTIVO / INACTIVO
+   - Si el botón/marco es verde o está seleccionado/activo -> texto SIEMPRE blanco puro (#FFFFFF)
+   - Si el botón/marco es inactivo en Verde Natural -> texto verde bosque (#143823)
+   - En Dark Mode Ejecutivo y otras paletas -> respetar sus colores por defecto
+   ========================================================================== */
+.filter-tab-active,
+.filter-tab-active *,
+.auth-tab-active,
+.auth-tab-active *,
+[data-active="true"],
+[data-active="true"] *,
+[aria-selected="true"],
+[aria-selected="true"] *,
+.active-txt-white,
+.active-txt-white *,
+button[data-active="true"],
+button[data-active="true"] *,
+button.bg-\[\#324F23\],
+button.bg-\[\#324F23\] *,
+button.bg-\[\#233A1B\],
+button.bg-\[\#233A1B\] *,
+button.bg-\[\#1F3316\],
+button.bg-\[\#1F3316\] *,
+button.bg-\[\#143823\],
+button.bg-\[\#143823\] *,
+button.bg-emerald-600,
+button.bg-emerald-600 *,
+button.bg-emerald-700,
+button.bg-emerald-700 *,
+button.bg-emerald-800,
+button.bg-emerald-800 *,
+button.bg-green-600,
+button.bg-green-600 *,
+button.bg-green-700,
+button.bg-green-700 *,
+button.bg-green-800,
+button.bg-green-800 *,
+#public-filter-search-btn,
+#public-filter-search-btn *,
+.btn-solid-green,
+.btn-solid-green *,
+[data-theme="terravia-organic"] .filter-tab-active,
+[data-theme="terravia-organic"] .filter-tab-active *,
+[data-theme="terravia-organic"] [data-active="true"],
+[data-theme="terravia-organic"] [data-active="true"] *,
+[data-theme="terravia-organic"] button.bg-\[\#324F23\],
+[data-theme="terravia-organic"] button.bg-\[\#324F23\] *,
+[data-theme="terravia-organic"] button.bg-\[\#233A1B\],
+[data-theme="terravia-organic"] button.bg-\[\#233A1B\] *,
+[data-theme="terravia-organic"] .bg-\[\#233A1B\] *,
+[data-theme="terravia-organic"] .bg-\[\#324F23\] *,
+[data-theme="terravia-organic"] #public-filter-search-btn,
+[data-theme="terravia-organic"] #public-filter-search-btn *,
+[data-theme="terravia-organic"] #filter-currency-usd-btn[data-active="true"],
+[data-theme="terravia-organic"] #filter-currency-usd-btn[data-active="true"] *,
+[data-theme="terravia-organic"] #filter-currency-crc-btn[data-active="true"],
+[data-theme="terravia-organic"] #filter-currency-crc-btn[data-active="true"] * {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* Inactivos en Verde Natural: exclusivamente cuando la paleta sea terravia-organic */
+[data-theme="terravia-organic"] .filter-tab-inactive:not(.text-white),
+[data-theme="terravia-organic"] .filter-tab-inactive:not(.text-white) span,
+[data-theme="terravia-organic"] .filter-tab-inactive:not(.text-white) *,
+[data-theme="terravia-organic"] .auth-tab-inactive,
+[data-theme="terravia-organic"] .auth-tab-inactive *,
+[data-theme="terravia-organic"] button[data-active="false"]:not(.text-white),
+[data-theme="terravia-organic"] button[data-active="false"]:not(.text-white) span,
+[data-theme="terravia-organic"] button[data-active="false"]:not(.text-white) * {
+  color: #143823 !important;
+}
+
+/* Acentos dorados de marca: Dorado Ocre Oficial (#CF8B39) */
+[data-theme="terravia-organic"] .text-\[\#D4AF37\] {
+  color: #CF8B39 !important;
+}
+[data-theme="terravia-organic"] .border-\[\#D4AF37\] {
+  border-color: #CF8B39 !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#D4AF37\] {
+  background-color: #CF8B39 !important;
+  color: #FFFFFF !important;
+}
+
+/* Acento primario de botones en CRM y público */
+[data-theme="terravia-organic"] .bg-white\/5,
+[data-theme="terravia-organic"] .bg-white\/10 {
+  background-color: #F4EFE6 !important;
+  color: #0E3D45 !important;
+  border-color: #D8CCA8 !important;
+}
+[data-theme="terravia-organic"] .hover\:bg-white\/10:hover {
+  background-color: #EAE0D0 !important;
+}
+
+/* Inputs y controles de formulario */
+[data-theme="terravia-organic"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="terravia-organic"] textarea,
+[data-theme="terravia-organic"] select {
+  background-color: #FFFFFF !important;
+  color: #0E3D45 !important;
+  border-color: #D8CCA8 !important;
+}
+[data-theme="terravia-organic"] input::placeholder,
+[data-theme="terravia-organic"] textarea::placeholder {
+  color: #5A7063 !important;
+}
+
+/* Botones con fondo sólido: mantener texto blanco puro con máxima legibilidad */
+[data-theme="terravia-organic"] button.bg-\[\#324F23\],
+[data-theme="terravia-organic"] button.bg-\[\#0E3D45\],
+[data-theme="terravia-organic"] button.bg-\[\#CF8B39\],
+[data-theme="terravia-organic"] button.bg-\[\#A64A1A\],
+[data-theme="terravia-organic"] button.bg-emerald-600,
+[data-theme="terravia-organic"] button.bg-blue-600,
+[data-theme="terravia-organic"] button.bg-rose-600,
+[data-theme="terravia-organic"] button.bg-red-600,
+[data-theme="terravia-organic"] button.bg-green-600,
+[data-theme="terravia-organic"] .bg-\[\#324F23\] *,
+[data-theme="terravia-organic"] .bg-\[\#0E3D45\] *,
+[data-theme="terravia-organic"] .bg-\[\#A64A1A\] * {
+  color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   MEJORA DE CONTRASTE Y ELIMINACIÓN DE FONDOS NEGROS EN VERDE NATURAL
+   ========================================================================== */
+
+/* 1. Sustituir textos verde brillante/fluorescente por Verde Bosque Sólido (#143823) */
+[data-theme="terravia-organic"] .text-\[\#00FF88\],
+[data-theme="terravia-organic"] .text-\[\#10B981\],
+[data-theme="terravia-organic"] .text-emerald-300,
+[data-theme="terravia-organic"] .text-emerald-400,
+[data-theme="terravia-organic"] .text-emerald-500,
+[data-theme="terravia-organic"] .text-green-300,
+[data-theme="terravia-organic"] .text-green-400,
+[data-theme="terravia-organic"] .text-green-500,
+[data-theme="terravia-organic"] .text-teal-300,
+[data-theme="terravia-organic"] .text-teal-400,
+[data-theme="terravia-organic"] .text-teal-500,
+[data-theme="terravia-organic"] .text-lime-400,
+[data-theme="terravia-organic"] .text-lime-500 {
+  color: #143823 !important;
+  font-weight: 700 !important;
+}
+
+/* 2. Badges e insignias de estado verde: fondo salvia suave con texto verde bosque legible */
+[data-theme="terravia-organic"] .bg-\[\#00FF88\]\/10,
+[data-theme="terravia-organic"] .bg-\[\#00FF88\]\/15,
+[data-theme="terravia-organic"] .bg-\[\#00FF88\]\/20,
+[data-theme="terravia-organic"] .bg-emerald-500\/10,
+[data-theme="terravia-organic"] .bg-emerald-500\/15,
+[data-theme="terravia-organic"] .bg-emerald-500\/20,
+[data-theme="terravia-organic"] .bg-green-500\/10,
+[data-theme="terravia-organic"] .bg-green-500\/15,
+[data-theme="terravia-organic"] .bg-green-500\/20,
+[data-theme="terravia-organic"] .bg-emerald-500\/30 {
+  background-color: #E2ECE0 !important;
+  border-color: #B2CDB0 !important;
+  color: #143823 !important;
+}
+[data-theme="terravia-organic"] .bg-\[\#00FF88\]\/10 *,
+[data-theme="terravia-organic"] .bg-\[\#00FF88\]\/15 *,
+[data-theme="terravia-organic"] .bg-\[\#00FF88\]\/20 *,
+[data-theme="terravia-organic"] .bg-emerald-500\/10 *,
+[data-theme="terravia-organic"] .bg-emerald-500\/15 *,
+[data-theme="terravia-organic"] .bg-emerald-500\/20 *,
+[data-theme="terravia-organic"] .bg-green-500\/10 *,
+[data-theme="terravia-organic"] .bg-green-500\/15 *,
+[data-theme="terravia-organic"] .bg-green-500\/20 * {
+  color: #143823 !important;
+  font-weight: 700 !important;
+}
+
+/* 3. Eliminación de fondos negros en secciones: reemplazados por grises suaves (#FAF7F2 / #FFFFFF / #F4EFE6) */
+[data-theme="terravia-organic"] section.bg-black,
+[data-theme="terravia-organic"] div.bg-black,
+[data-theme="terravia-organic"] footer.bg-black,
+[data-theme="terravia-organic"] main.bg-black,
+[data-theme="terravia-organic"] .bg-black {
+  background-color: #FAF7F2 !important;
+  color: #0E3D45 !important;
+}
+
+[data-theme="terravia-organic"] .bg-zinc-950,
+[data-theme="terravia-organic"] .bg-zinc-900,
+[data-theme="terravia-organic"] .bg-neutral-950,
+[data-theme="terravia-organic"] .bg-neutral-900,
+[data-theme="terravia-organic"] .bg-slate-950,
+[data-theme="terravia-organic"] .bg-slate-900,
+[data-theme="terravia-organic"] .bg-gray-950,
+[data-theme="terravia-organic"] .bg-gray-900 {
+  background-color: #FAF7F2 !important;
+  color: #0E3D45 !important;
+}
+
+/* Tarjetas y superficies elevadas que usaban gris oscuro o negro */
+[data-theme="terravia-organic"] .bg-\[\#050505\],
+[data-theme="terravia-organic"] .bg-\[\#0A0A0A\],
+[data-theme="terravia-organic"] .bg-\[\#0c0c0c\],
+[data-theme="terravia-organic"] .bg-\[\#080808\],
+[data-theme="terravia-organic"] .bg-\[\#121212\],
+[data-theme="terravia-organic"] .bg-\[\#141414\],
+[data-theme="terravia-organic"] .bg-\[\#161616\],
+[data-theme="terravia-organic"] .bg-\[\#181818\],
+[data-theme="terravia-organic"] .bg-\[\#1a1a1a\],
+[data-theme="terravia-organic"] .bg-\[\#1e1e1e\],
+[data-theme="terravia-organic"] .bg-\[\#1f1f1f\] {
+  background-color: #FFFFFF !important;
+  color: #0E3D45 !important;
+  border-color: #D8CCA8 !important;
+}
+
+/* 4. Regla estricta de contraste en botones: evitar claros sobre claros */
+[data-theme="terravia-organic"] button.bg-white,
+[data-theme="terravia-organic"] button.bg-slate-50,
+[data-theme="terravia-organic"] button.bg-slate-100,
+[data-theme="terravia-organic"] button.bg-gray-50,
+[data-theme="terravia-organic"] button.bg-gray-100,
+[data-theme="terravia-organic"] button.bg-neutral-50,
+[data-theme="terravia-organic"] button.bg-neutral-100,
+[data-theme="terravia-organic"] button.bg-amber-50,
+[data-theme="terravia-organic"] button.bg-amber-100,
+[data-theme="terravia-organic"] button.bg-emerald-50,
+[data-theme="terravia-organic"] button.bg-emerald-100,
+[data-theme="terravia-organic"] .bg-white\/80,
+[data-theme="terravia-organic"] .bg-white\/90 {
+  color: #143823 !important;
+  border-color: #D8CCA8 !important;
+}
+
+[data-theme="terravia-organic"] button.bg-white *,
+[data-theme="terravia-organic"] button.bg-slate-50 *,
+[data-theme="terravia-organic"] button.bg-slate-100 *,
+[data-theme="terravia-organic"] button.bg-gray-50 *,
+[data-theme="terravia-organic"] button.bg-gray-100 *,
+[data-theme="terravia-organic"] button.bg-neutral-50 *,
+[data-theme="terravia-organic"] button.bg-neutral-100 *,
+[data-theme="terravia-organic"] button.bg-emerald-100 * {
+  color: #143823 !important;
+}
+
+/* Botones con fondo oscuro: texto blanco puro nítido garantizado */
+[data-theme="terravia-organic"] button.bg-\[\#324F23\],
+[data-theme="terravia-organic"] button.bg-\[\#233A1B\],
+[data-theme="terravia-organic"] button.bg-\[\#1F3316\],
+[data-theme="terravia-organic"] button.bg-\[\#0E3D45\],
+[data-theme="terravia-organic"] button.bg-\[\#143823\],
+[data-theme="terravia-organic"] button.bg-emerald-700,
+[data-theme="terravia-organic"] button.bg-emerald-800,
+[data-theme="terravia-organic"] button.bg-green-700,
+[data-theme="terravia-organic"] button.bg-green-800,
+[data-theme="terravia-organic"] button.bg-slate-800,
+[data-theme="terravia-organic"] button.bg-slate-900 {
+  color: #FFFFFF !important;
+}
+
+[data-theme="terravia-organic"] button.bg-\[\#324F23\] *,
+[data-theme="terravia-organic"] button.bg-\[\#233A1B\] *,
+[data-theme="terravia-organic"] button.bg-\[\#1F3316\] *,
+[data-theme="terravia-organic"] button.bg-\[\#0E3D45\] *,
+[data-theme="terravia-organic"] button.bg-\[\#143823\] *,
+[data-theme="terravia-organic"] button.bg-emerald-700 *,
+[data-theme="terravia-organic"] button.bg-green-700 * {
+  color: #FFFFFF !important;
+}
+
+/* Estilo contrastado para botón de captaciones en CRM */
+[data-theme="terravia-organic"] #crm-register-new-captation-btn,
+[data-theme="terravia-organic"] .btn-register-captation {
+  background-color: #233A1B !important;
+  color: #FFFFFF !important;
+  border: 1px solid #1A2E14 !important;
+}
+[data-theme="terravia-organic"] #crm-register-new-captation-btn *,
+[data-theme="terravia-organic"] .btn-register-captation * {
+  color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   CLASES UTILITARIAS DIRECTAS VINCULADAS A LOS TOKENS DE DISEÑO
+   ========================================================================== */
+.theme-bg-main {
+  background-color: var(--bg-main);
+}
+
+.theme-bg-surface {
+  background-color: var(--bg-surface);
+}
+
+.theme-bg-surface-raised {
+  background-color: var(--bg-surface-raised);
+}
+
+.theme-border {
+  border-color: var(--border-subtle);
+}
+
+.theme-text-primary {
+  color: var(--text-primary);
+}
+
+.theme-text-secondary {
+  color: var(--text-secondary);
+}
+
+.theme-accent-bg {
+  background-color: var(--accent-primary);
+  color: var(--accent-contrast);
+}
+
+.theme-accent-text {
+  color: var(--accent-primary);
+}
+
+.theme-badge {
+  background-color: var(--badge-tag-bg);
+  color: var(--badge-tag-text);
+}
+
+/* Transiciones suaves en cambio de tema */
+html,
+body,
+.theme-transition {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* ==========================================================================
+   REGLA SUPREMA: ELEMENTOS SOBRE FOTOGRAFÍAS (70% TRASLUCIDEZ + SOMBRAS NÍTIDAS)
+   - Los recuadros sobre fotos tienen 70% de traslucidez (rgba(0,0,0,0.70))
+   - Textos sobre fotos llevan sombras pronunciadas para legibilidad de baja visión
+   - NUNCA aplicar color blanco general indiscriminado a elementos dentro de la ficha
+   ========================================================================== */
+.property-media-capsule,
+.media-overlay-capsule,
+.badge-dark-pill,
+.property-media-overlay .bg-black\/70,
+.property-media-overlay .bg-black\/80,
+.on-image-overlay .bg-black\/70,
+.on-image-overlay .bg-black\/80 {
+  background-color: rgba(0, 0, 0, 0.70) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.30) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.90) !important;
+}
+
+.property-media-capsule *,
+.media-overlay-capsule *,
+.badge-dark-pill *,
+.property-media-overlay .bg-black\/70 *,
+.property-media-overlay .bg-black\/80 *,
+.on-image-overlay .bg-black\/70 *,
+.on-image-overlay .bg-black\/80 * {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.90) !important;
+}
+
+/* ==========================================================================
+   REGLA DE CONTRASTE EXCLUSIVA PARA VERDE NATURAL: RECUADROS BLANCOS O CLAROS
+   Evita texto blanco sobre recuadros claros en Verde Natural, pero respeta
+   botones activos, botones de búsqueda y textos sobre imágenes
+   ========================================================================== */
+[data-theme="terravia-organic"] .bg-white > *:not(.filter-tab-active):not([data-active="true"]):not(button.bg-\[\#233A1B\]):not(button.bg-\[\#324F23\]):not(button.bg-emerald-600):not(button.bg-emerald-700):not(.text-white):not(#public-filter-search-btn *):not(.on-image-overlay *):not(.property-media-overlay *),
+[data-theme="terravia-organic"] .bg-slate-50 > *:not(.filter-tab-active):not([data-active="true"]):not(.text-white),
+[data-theme="terravia-organic"] .bg-slate-100 > *:not(.filter-tab-active):not([data-active="true"]):not(.text-white),
+[data-theme="terravia-organic"] .bg-neutral-50 > *:not(.filter-tab-active):not([data-active="true"]):not(.text-white),
+[data-theme="terravia-organic"] .bg-neutral-100 > *:not(.filter-tab-active):not([data-active="true"]):not(.text-white),
+[data-theme="terravia-organic"] .bg-gray-50 > *:not(.filter-tab-active):not([data-active="true"]):not(.text-white),
+[data-theme="terravia-organic"] .bg-gray-100 > *:not(.filter-tab-active):not([data-active="true"]):not(.text-white),
+[data-theme="terravia-organic"] .bg-amber-50 *,
+[data-theme="terravia-organic"] .bg-emerald-50 *,
+[data-theme="terravia-organic"] .bg-emerald-100 * {
+  color: #143823 !important;
+}
+
+/* Tipografía de accesibilidad: Sans-Serif moderna y sólida */
+.font-serif-luxury {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+
+/* Accesibilidad visual: evitar textos ultra-delgados difíciles de leer para personas con poca vista */
+.font-light {
+  font-weight: 400 !important;
+}
+
+/* Tabs y botones del Modal de Autenticación CRM exclusivos para Verde Natural */
+[data-theme="terravia-organic"] .auth-tab-active {
+  background-color: #233A1B !important;
+  color: #FFFFFF !important;
+  border-color: #1A2E14 !important;
+}
+[data-theme="terravia-organic"] .auth-tab-active * {
+  color: #FFFFFF !important;
+}
+
+[data-theme="terravia-organic"] .auth-tab-inactive {
+  background-color: #F4EFE6 !important;
+  color: #22362C !important;
+  border-color: #D8CCA8 !important;
+}
+[data-theme="terravia-organic"] .auth-tab-inactive * {
+  color: #22362C !important;
+}
+
+/* ==========================================================================
+   CAPA UNIVERSAL CRM EN TEMAS CLAROS (todos los módulos y submódulos)
+   - Solo aplica dentro de .crm-themed y únicamente con paletas claras.
+   - Dark Luxury (:root) y Dark Mode Ejecutivo (obsidian-navy) NO se tocan.
+   - Fondos negros -> superficies del tema; textos claros -> textos oscuros;
+     botones dorados/neón -> color de acento del tema con texto BLANCO.
+   - Se respetan fotos/videos (data-media-overlay) y badges absolutos sobre imagen.
+   ========================================================================== */
+
+/* 1. Fondos opacos oscuros -> superficie principal */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(
+  [class~="bg-[#0A0A0A]"], [class~="bg-[#0A0A0A]/95"], [class~="bg-[#0A0A0A]/90"], [class~="bg-[#0A0A0A]/40"],
+  [class~="bg-[#080808]"], [class~="bg-[#070707]"], [class~="bg-[#0D0D0D]"], [class~="bg-[#0F0F0F]"],
+  [class~="bg-[#0d0f17]"], [class~="bg-[#0F1017]"], [class~="bg-[#11131c]"], [class~="bg-[#141624]"],
+  [class~="bg-[#08090F]"], [class~="bg-[#0c0e17]"], [class~="bg-[#0F172A]"],
+  [class~="bg-[#131622]/90"], [class~="bg-[#0b141a]"], [class~="bg-black"],
+  [class~="bg-neutral-950"], [class~="bg-neutral-900"], [class~="bg-neutral-900/80"], [class~="bg-neutral-900/90"],
+  [class~="bg-slate-950"], [class~="bg-slate-900"], [class~="bg-zinc-950"], [class~="bg-zinc-900"],
+  [class~="bg-gray-950"], [class~="bg-gray-900"]
+):not([data-media-overlay="true"]):not([data-media-overlay="true"] *):not(.on-image-overlay *):not(.property-media-overlay *) {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary);
+}
+
+/* 2. Subcontenedores oscuros / translúcidos -> superficie elevada */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(
+  [class~="bg-[#050505]"], [class~="bg-[#121212]"], [class~="bg-[#111]"], [class~="bg-[#111111]"],
+  [class~="bg-[#141414]"], [class~="bg-[#151515]"], [class~="bg-[#161616]"], [class~="bg-[#181818]"],
+  [class~="bg-[#1A1A1A]"], [class~="bg-[#1a1a1a]"], [class~="bg-[#1e1e1e]"],
+  [class~="bg-slate-800"], [class~="bg-slate-700"], [class~="bg-neutral-800"], [class~="bg-gray-800"], [class~="bg-zinc-700/40"],
+  [class~="bg-white/5"], [class~="bg-white/10"], [class~="bg-white/15"],
+  [class~="bg-white/[0.02]"], [class~="bg-white/[0.03]"], [class~="bg-white/[0.04]"], [class~="bg-white/[0.05]"], [class~="bg-white/[0.06]"], [class~="bg-white/[0.08]"],
+  [class*="bg-black/"]:not([class~="absolute"]):not([class~="fixed"])
+):not([data-media-overlay="true"] *):not(.on-image-overlay *):not(.property-media-overlay *):not([class~="bg-[#D4AF37]"] *):not([class~="bg-[#00FF88]"] *):not([class*="from-[#D4AF37]"] *) {
+  background-color: var(--bg-surface-raised) !important;
+}
+
+/* Chips oscuros dentro de botones de acento: velo translúcido para que el texto blanco se lea */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="bg-[#D4AF37]"], [class~="bg-[#00FF88]"], [class*="from-[#D4AF37]"]) :is([class~="bg-[#050505]"], [class*="bg-[#050505]/"], [class~="bg-black"]) {
+  background-color: rgba(0, 0, 0, 0.28) !important;
+}
+
+/* 3. Degradados oscuros de tarjetas (no overlays de foto) -> superficie */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(
+  [class*="from-[#0A0A0A]"], [class*="from-[#050505]"], [class*="from-[#121212]"], [class*="from-[#111]"],
+  [class*="from-[#0F172A]"], [class*="from-[#141624]"], [class*="from-emerald-950"],
+  [class*="from-neutral-900"], [class*="from-slate-900"], [class*="from-black"]
+):not([class~="absolute"]):not([class~="fixed"]):not([data-media-overlay="true"] *):not(.on-image-overlay *):not(.property-media-overlay *) {
+  background-image: none !important;
+  background-color: var(--bg-surface) !important;
+}
+
+/* 4. Estados hover oscuros -> tono elevado del tema */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(
+  [class~="hover:bg-white/5"], [class~="hover:bg-white/10"], [class~="hover:bg-white/15"], [class~="hover:bg-white/20"],
+  [class~="hover:bg-[#121212]"], [class~="hover:bg-[#0A0A0A]"], [class~="hover:bg-[#161a26]"], [class~="hover:bg-[#1A1A1A]"],
+  [class~="hover:bg-[#181818]"], [class~="hover:bg-[#111]"], [class*="hover:bg-black/"]
+):hover:not([data-media-overlay="true"] *) {
+  background-color: color-mix(in srgb, var(--bg-surface-raised) 88%, var(--text-primary)) !important;
+}
+
+/* 5. Bordes y divisores */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(
+  [class*="border-white/"], [class~="border-neutral-800"], [class~="border-neutral-700"], [class~="border-slate-800"],
+  [class~="border-slate-700"], [class~="border-zinc-800"], [class~="border-[#1A1A1A]"], [class~="border-[#222]"], [class~="border-[#2A2A2A]"]
+):not([data-media-overlay="true"] *):not(.on-image-overlay *):not(.property-media-overlay *):not([class~="absolute"]) {
+  border-color: var(--border-subtle) !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed [class*="divide-white/"] > * + * {
+  border-color: var(--border-subtle) !important;
+}
+
+/* 6. Textos claros -> texto principal oscuro (excepto sobre botones de color e imágenes) */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(
+  [class~="text-white"], [class~="text-white/90"], [class~="text-white/80"], [class~="text-[#E0E0E0]"],
+  [class~="text-neutral-100"], [class~="text-neutral-200"], [class~="text-gray-100"], [class~="text-gray-200"],
+  [class~="text-slate-100"], [class~="text-slate-200"], [class~="text-zinc-100"], [class~="text-zinc-200"]
+):not(:is(
+  [class~="bg-[#D4AF37]"], [class~="bg-[#00FF88]"], [class~="bg-[#25D366]"], [class~="bg-[#233A1B]"], [class~="bg-[#324F23]"],
+  [class~="bg-[#005c4b]"], [class~="bg-[#0E3D45]"], [class~="bg-[#CF8B39]"], [class~="bg-[#0F172A]"],
+  [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-700"], [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-green-700"],
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"], [class~="bg-sky-500"], [class~="bg-sky-600"],
+  [class~="bg-indigo-500"], [class~="bg-indigo-600"], [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-violet-600"],
+  [class~="bg-rose-500"], [class~="bg-rose-600"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-orange-600"], [class~="bg-teal-600"],
+  [class*="from-[#D4AF37]"], [class*="from-emerald-"], [class*="from-blue-"], [class*="from-indigo-"], [class*="from-purple-"],
+  [class*="from-[#25D366]"], [class*="from-rose-"], [class*="from-[#324F23]"],
+  [data-active="true"], .filter-tab-active, .auth-tab-active, .active-txt-white
+), :is(
+  [class~="bg-[#D4AF37]"], [class~="bg-[#00FF88]"], [class~="bg-[#25D366]"], [class~="bg-[#233A1B]"], [class~="bg-[#324F23]"],
+  [class~="bg-[#005c4b]"], [class~="bg-[#0E3D45]"], [class~="bg-[#CF8B39]"], [class~="bg-[#0F172A]"],
+  [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-700"], [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-green-700"],
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"], [class~="bg-sky-500"], [class~="bg-sky-600"],
+  [class~="bg-indigo-500"], [class~="bg-indigo-600"], [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-violet-600"],
+  [class~="bg-rose-500"], [class~="bg-rose-600"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-orange-600"], [class~="bg-teal-600"],
+  [class*="from-[#D4AF37]"], [class*="from-emerald-"], [class*="from-blue-"], [class*="from-indigo-"], [class*="from-purple-"],
+  [class*="from-[#25D366]"], [class*="from-rose-"], [class*="from-[#324F23]"],
+  [data-active="true"], .filter-tab-active, .auth-tab-active, .active-txt-white
+) *, [data-media-overlay="true"] *, .on-image-overlay *, .property-media-overlay *,
+  [class~="absolute"][class*="bg-black/"], [class~="absolute"][class*="bg-black/"] *) {
+  color: var(--text-primary) !important;
+}
+
+/* 7. Textos atenuados -> texto secundario legible (nunca desvanecido) */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(
+  [class~="text-white/70"], [class~="text-white/60"], [class~="text-white/50"], [class~="text-white/40"],
+  [class~="text-white/30"], [class~="text-white/20"],
+  [class~="text-neutral-300"], [class~="text-neutral-400"], [class~="text-neutral-500"],
+  [class~="text-gray-300"], [class~="text-gray-400"], [class~="text-gray-500"],
+  [class~="text-slate-300"], [class~="text-slate-400"], [class~="text-slate-500"],
+  [class~="text-zinc-300"], [class~="text-zinc-400"], [class~="text-zinc-500"]
+):not([data-media-overlay="true"] *):not(.on-image-overlay *):not(.property-media-overlay *):not([class~="absolute"][class*="bg-black/"] *):not([data-active="true"] *):not([class~="bg-[#D4AF37]"] *):not([class~="bg-[#00FF88]"] *):not([class*="from-[#D4AF37]"] *) {
+  color: var(--text-secondary) !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed [class~="hover:text-white"]:hover:not([data-media-overlay="true"] *):not([data-active="true"]) {
+  color: var(--text-primary) !important;
+}
+
+/* 8. Acentos dorados / neón como texto -> acento del tema o tonos oscuros legibles */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="text-[#D4AF37]"], [class~="text-[#E5C158]"], [class~="text-[#C5A880]"]):not([data-media-overlay="true"] *):not([class~="bg-[#D4AF37]"] *):not([class~="bg-[#00FF88]"] *):not([data-active="true"] *) {
+  color: var(--accent-primary) !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="text-[#00FF88]"], [class~="text-emerald-300"], [class~="text-emerald-400"], [class~="text-green-300"], [class~="text-green-400"], [class~="text-teal-300"], [class~="text-teal-400"]):not([data-media-overlay="true"] *):not([data-active="true"] *) {
+  color: #166534 !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="text-amber-300"], [class~="text-amber-400"], [class~="text-yellow-300"], [class~="text-yellow-400"], [class~="text-orange-300"], [class~="text-orange-400"]):not([data-media-overlay="true"] *):not([data-active="true"] *) {
+  color: #B45309 !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="text-rose-300"], [class~="text-rose-400"], [class~="text-red-300"], [class~="text-red-400"]):not([data-media-overlay="true"] *):not([data-active="true"] *) {
+  color: #BE123C !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="text-blue-300"], [class~="text-blue-400"], [class~="text-sky-300"], [class~="text-sky-400"], [class~="text-cyan-300"], [class~="text-cyan-400"]):not([data-media-overlay="true"] *):not([data-active="true"] *) {
+  color: #1D4ED8 !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="text-purple-300"], [class~="text-purple-400"], [class~="text-indigo-300"], [class~="text-indigo-400"], [class~="text-violet-300"]):not([data-media-overlay="true"] *):not([data-active="true"] *) {
+  color: #6D28D9 !important;
+}
+
+/* 9. Botones dorados / neón sólidos y seleccionados -> acento del tema + texto BLANCO */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="bg-[#D4AF37]"], [class~="bg-[#00FF88]"]):not([data-media-overlay="true"] *) {
+  background-color: var(--accent-primary) !important;
+  border-color: var(--accent-primary) !important;
+  color: #FFFFFF !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="hover:bg-[#E5C158]"], [class~="hover:bg-[#D4AF37]"], [class~="hover:bg-[#00FF88]/90"]):hover {
+  background-color: var(--accent-primary-hover) !important;
+  color: #FFFFFF !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed [class*="from-[#D4AF37]"]:is([class~="bg-gradient-to-r"], [class~="bg-gradient-to-br"], [class~="bg-gradient-to-b"]):not([class*="from-[#D4AF37]/"]) {
+  background-image: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-hover) 100%) !important;
+  border-color: var(--accent-primary) !important;
+  color: #FFFFFF !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="bg-[#D4AF37]"], [class~="bg-[#00FF88]"], [class*="from-[#D4AF37]"]:not([class*="from-[#D4AF37]/"])):not([data-media-overlay="true"] *) * {
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is([class~="bg-[#D4AF37]"], [class~="bg-[#00FF88]"]) svg {
+  stroke: #FFFFFF;
+}
+
+/* 10. Formularios */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, select):not([data-media-overlay="true"] *) {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed :is(input, textarea)::placeholder {
+  color: var(--text-secondary) !important;
+  opacity: 0.85 !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+/* 11. Gráficas (Recharts): ejes, cuadrícula y tooltips legibles */
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed .recharts-cartesian-axis-tick-value,
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed .recharts-legend-item-text {
+  fill: var(--text-secondary) !important;
+  color: var(--text-secondary) !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed .recharts-cartesian-grid line {
+  stroke: var(--border-subtle) !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed .recharts-default-tooltip {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+:is([data-theme-mode="light"], [data-theme="terravia-organic"], [data-theme="corporate-blue"], [data-theme="warm-sand"], [data-theme="emerald-forest"], [data-theme="editorial-slate"]) .crm-themed .recharts-tooltip-label {
+  color: var(--text-primary) !important;
+}
+
+/* ==========================================================================
+   TARJETA DIGITAL PROFESIONAL (vCard Móvil / Web) - CONTRASTE HOMOGÉNEO Y LEGIBLE
+   Garantiza que el texto sea siempre perfectamente legible y contrastado
+   en cualquier tema seleccionado (Verde Natural, Cálido, Corporativo, etc.)
+   ========================================================================== */
+.agent-digital-card,
+.agent-vcard-container {
+  color: #FFFFFF !important;
+}
+
+.agent-digital-card h1,
+.agent-digital-card h1.text-white,
+.agent-digital-card .agent-card-name {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.agent-digital-card h2,
+.agent-digital-card h3,
+.agent-digital-card h4,
+.agent-digital-card h5 {
+  color: #FFFFFF !important;
+}
+
+.agent-digital-card .agent-card-role {
+  color: #D4AF37 !important;
+  font-weight: 700 !important;
+}
+
+.agent-digital-card .agent-card-dept {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.agent-digital-card .agent-card-agency {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.agent-digital-card .agent-card-bio {
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+
+.agent-digital-card .agent-card-section-title {
+  color: #D4AF37 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.15em !important;
+}
+
+.agent-digital-card .agent-card-channel-title {
+  color: rgba(255, 255, 255, 0.60) !important;
+  font-family: monospace;
+}
+
+.agent-digital-card .agent-card-channel-value {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+.agent-digital-card .agent-card-service-title {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+.agent-digital-card .agent-card-service-desc {
+  color: rgba(255, 255, 255, 0.70) !important;
+}
+
+.agent-digital-card .agent-card-hours-label {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.agent-digital-card .agent-card-hours-value {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+.agent-digital-card .agent-card-social-pill {
+  color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   BLINDAJE Y RESPONSIVIDAD PARA VENTANAS FLOTANTES / MODALES EN CELULARES
+   Garantiza que el encabezado no se desplace, el botón de cierre X sea siempre
+   visible con contraste WCAG AAA en todos los temas y nunca quede fuera de pantalla
+   ========================================================================== */
+
+.modal-floating-overlay {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: max(0.5rem, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(0.5rem, env(safe-area-inset-right, 0px)) !important;
+  box-sizing: border-box !important;
+}
+
+.modal-floating-card {
+  max-height: calc(100dvh - 1.5rem) !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 640px) {
+  .modal-floating-card {
+    max-width: calc(100vw - 1rem) !important;
+    width: 100% !important;
+  }
+}
+
+.modal-floating-header {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+/* Límite estricto al contenedor del título para garantizar que NUNCA empuje o desplace el botón de cierre */
+.modal-title-container {
+  max-width: calc(100% - 50px) !important;
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+  overflow: hidden !important;
+}
+
+.modal-title-container-dual {
+  max-width: calc(100% - 110px) !important;
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+  overflow: hidden !important;
+}
+
+/* Botón de Cierre Universal con Alto Contraste en Temas Claros y Oscuros */
+.modal-close-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  cursor: pointer !important;
+  border-radius: 0.75rem !important;
+  transition: all 0.15s ease-in-out !important;
+  z-index: 50 !important;
+}
+
+/* En Modo Oscuro (Dark Mode / Obsidian Navy) */
+[data-theme-mode="dark"] .modal-close-btn,
+[data-theme="obsidian-navy"] .modal-close-btn,
+:root:not([data-theme-mode="light"]) .modal-close-btn {
+  background-color: #27272A !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.40) !important;
+}
+
+[data-theme-mode="dark"] .modal-close-btn:hover,
+[data-theme="obsidian-navy"] .modal-close-btn:hover {
+  background-color: #E11D48 !important;
+  color: #FFFFFF !important;
+  border-color: #F43F5E !important;
+}
+
+[data-theme-mode="dark"] .modal-close-btn svg,
+[data-theme="obsidian-navy"] .modal-close-btn svg,
+:root:not([data-theme-mode="light"]) .modal-close-btn svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  stroke-width: 2.2px !important;
+}
+
+/* En Modos Claros (Terravía Organic, Warm Sand, Corporate Blue, Editorial Slate) */
+[data-theme-mode="light"] .modal-close-btn,
+[data-theme="terravia-organic"] .modal-close-btn,
+[data-theme="warm-sand"] .modal-close-btn,
+[data-theme="corporate-blue"] .modal-close-btn,
+[data-theme="editorial-slate"] .modal-close-btn,
+[data-theme="emerald-forest"] .modal-close-btn {
+  background-color: #0E3D45 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #08262C !important;
+  box-shadow: 0 2px 6px rgba(14, 61, 69, 0.25) !important;
+}
+
+[data-theme-mode="light"] .modal-close-btn:hover,
+[data-theme="terravia-organic"] .modal-close-btn:hover,
+[data-theme="warm-sand"] .modal-close-btn:hover {
+  background-color: #E11D48 !important;
+  color: #FFFFFF !important;
+  border-color: #F43F5E !important;
+}
+
+[data-theme-mode="light"] .modal-close-btn svg,
+[data-theme="terravia-organic"] .modal-close-btn svg,
+[data-theme="warm-sand"] .modal-close-btn svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  stroke-width: 2.5px !important;
+}
+
+/* Asegurar legibilidad del texto en tarjetas modales bajo tema claro */
+[data-theme="terravia-organic"] .modal-floating-card,
+[data-theme="warm-sand"] .modal-floating-card {
+  background-color: #FAF7F2 !important;
+  color: #0E3D45 !important;
+  border-color: #D8CCA8 !important;
+}
+
+[data-theme="terravia-organic"] .modal-floating-header,
+[data-theme="warm-sand"] .modal-floating-header {
+  background-color: #FFFFFF !important;
+  border-color: #E6DFD3 !important;
+}
+
+
+/* ==========================================================================
+   REGLA GENERAL MAESTRA UNIVERSAL PARA TODAS LAS INSTANCIAS Y TODOS LOS TEMAS:
+   CONTRASTE OBLIGATORIO DE TEXTO BLANCO/CLARO SOBRE BOTONES Y SUPERFICIES OSCURAS
+   (WCAG AAA / Contraste > 7:1 en Terravía, BigBroker, Prosperidad y Berman)
+   ========================================================================== */
+
+/* 1. Botones con cualquier fondo oscuro en cualquier instancia */
+:is(
+  button,
+  .btn,
+  a[role="button"],
+  input[type="button"],
+  input[type="submit"],
+  [data-button="true"],
+  .dark-btn-surface
+):is(
+  [class*="bg-[#2D5A27]"],
+  [class*="from-[#2D5A27]"],
+  [class*="to-[#1E3F1A]"],
+  [class*="bg-[#1E3F1A]"],
+  [class*="bg-[#324F23]"],
+  [class*="bg-[#233A1B]"],
+  [class*="bg-[#1F3316]"],
+  [class*="bg-[#143823]"],
+  [class*="bg-[#0E3D45]"],
+  [class*="bg-[#A64A1A]"],
+  [class*="bg-[#CF8B39]"],
+  [class*="bg-[#050505]"],
+  [class*="bg-[#0A0A0A]"],
+  [class*="bg-[#0E0E0E]"],
+  [class*="bg-[#141414]"],
+  [class*="bg-[#181a27]"],
+  [class*="bg-[#12131d]"],
+  [class*="bg-[#0F172A]"],
+  [class*="bg-[#1E293B]"],
+  [class*="bg-black"],
+  [class*="bg-slate-800"],
+  [class*="bg-slate-900"],
+  [class*="bg-slate-950"],
+  [class*="bg-neutral-800"],
+  [class*="bg-neutral-900"],
+  [class*="bg-neutral-950"],
+  [class*="bg-zinc-800"],
+  [class*="bg-zinc-900"],
+  [class*="bg-zinc-950"],
+  [class*="bg-gray-800"],
+  [class*="bg-gray-900"],
+  [class*="bg-gray-950"],
+  [class*="bg-emerald-700"],
+  [class*="bg-emerald-800"],
+  [class*="bg-emerald-900"],
+  [class*="bg-green-700"],
+  [class*="bg-green-800"],
+  [class*="bg-green-900"],
+  [class*="bg-teal-700"],
+  [class*="bg-teal-800"],
+  [class*="bg-teal-900"],
+  [class*="bg-blue-700"],
+  [class*="bg-blue-800"],
+  [class*="bg-blue-900"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-900"],
+  [class*="bg-rose-700"],
+  [class*="bg-rose-800"],
+  [class*="bg-rose-900"],
+  [class*="bg-red-700"],
+  [class*="bg-red-800"],
+  [class*="bg-red-900"]
+),
+:is(
+  button,
+  .btn,
+  a[role="button"],
+  input[type="button"],
+  input[type="submit"],
+  [data-button="true"],
+  .dark-btn-surface
+):is(
+  [class*="bg-[#2D5A27]"],
+  [class*="from-[#2D5A27]"],
+  [class*="to-[#1E3F1A]"],
+  [class*="bg-[#1E3F1A]"],
+  [class*="bg-[#324F23]"],
+  [class*="bg-[#233A1B]"],
+  [class*="bg-[#1F3316]"],
+  [class*="bg-[#143823]"],
+  [class*="bg-[#0E3D45]"],
+  [class*="bg-[#A64A1A]"],
+  [class*="bg-[#CF8B39]"],
+  [class*="bg-[#050505]"],
+  [class*="bg-[#0A0A0A]"],
+  [class*="bg-[#0E0E0E]"],
+  [class*="bg-[#141414]"],
+  [class*="bg-[#181a27]"],
+  [class*="bg-[#12131d]"],
+  [class*="bg-[#0F172A]"],
+  [class*="bg-[#1E293B]"],
+  [class*="bg-black"],
+  [class*="bg-slate-800"],
+  [class*="bg-slate-900"],
+  [class*="bg-slate-950"],
+  [class*="bg-neutral-800"],
+  [class*="bg-neutral-900"],
+  [class*="bg-neutral-950"],
+  [class*="bg-zinc-800"],
+  [class*="bg-zinc-900"],
+  [class*="bg-zinc-950"],
+  [class*="bg-gray-800"],
+  [class*="bg-gray-900"],
+  [class*="bg-gray-950"],
+  [class*="bg-emerald-700"],
+  [class*="bg-emerald-800"],
+  [class*="bg-emerald-900"],
+  [class*="bg-green-700"],
+  [class*="bg-green-800"],
+  [class*="bg-green-900"],
+  [class*="bg-teal-700"],
+  [class*="bg-teal-800"],
+  [class*="bg-teal-900"],
+  [class*="bg-blue-700"],
+  [class*="bg-blue-800"],
+  [class*="bg-blue-900"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-900"],
+  [class*="bg-rose-700"],
+  [class*="bg-rose-800"],
+  [class*="bg-rose-900"],
+  [class*="bg-red-700"],
+  [class*="bg-red-800"],
+  [class*="bg-red-900"]
+) :is(span, p, div, b, strong, em, svg, i, a) {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+  stroke: currentColor;
+}
+
+/* 2. Burbujas de Chat de Usuario y Botones de Envío */
+.chat-user-bubble,
+.chat-user-bubble *,
+[data-chat-bubble="user"],
+[data-chat-bubble="user"] *,
+.dark-bubble-surface,
+.dark-bubble-surface *,
+.dark-btn-surface,
+.dark-btn-surface *,
+:is([class*="bg-[#2D5A27]"], [class*="from-[#2D5A27]"], [class*="bg-[#1E3F1A]"], [class*="to-[#1E3F1A]"], [class*="bg-[#143823]"], [class*="bg-[#233A1B]"], [class*="bg-[#324F23]"], [class*="bg-[#0E3D45]"]) :is(p, span, div, h1, h2, h3, h4, h5, h6, strong, b, em) {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* 3. Protección explícita para botón de envío en Chatbot */
+button[type="submit"]:is([class*="bg-[#2D5A27]"], [class*="from-[#2D5A27]"], [class*="bg-[#1E3F1A]"], [class*="to-[#1E3F1A]"]) svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}

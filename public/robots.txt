@@ -1,0 +1,27 @@
+# robots.txt for Berman Bienes Raíces & Arquitectura
+# Costa Rica Real Estate Portal & PWA
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Explicitly welcome AI Search crawlers for property discovery
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+Sitemap: https://ais-dev-aftlybptuaglabwx5agiw5-236081524538.us-east5.run.app/sitemap.xml

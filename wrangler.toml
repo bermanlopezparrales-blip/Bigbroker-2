@@ -1,0 +1,9 @@
+# Cloudflare Pages + R2 Configuration for BigBroker 2 ($0/mes Always Free)
+name = "bigbroker-2"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+# Bucket R2 gratuito (10GB + $0 egress) para fotos y fichas de propiedades
+[[r2_buckets]]
+binding = "BIGBROKER_MEDIA"
+bucket_name = "bigbroker-2-media"

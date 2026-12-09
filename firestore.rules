@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /captaciones/{captacionId} {
+      allow read, write: if true;
+    }
+    match /solicitudes_venta/{solicitudId} {
+      allow create: if true;
+      allow read, update, delete: if true;
+    }
+    match /agency_settings/{settingId} {
+      allow read: if true;
+      allow write: if true;
+    }
+    match /clientes_directorio/{clienteId} {
+      allow read, write: if true;
+    }
+    match /crm_calendar_events/{eventId} {
+      allow read, write: if true;
+    }
+    match /crm_leads/{leadId} {
+      allow read, write: if true;
+    }
+    match /analytics_metrics/{metricId} {
+      allow read, write: if true;
+    }
+    match /whatsapp_conversations/{conversationId} {
+      allow read, write: if true;
+    }
+    match /chat_conversations/{conversationId} {
+      allow read, write: if true;
+    }
+    match /requerimientos_colegas_terceros/{requirementId} {
+      allow read, write: if true;
+    }
+    match /domain_change_requests/{requestId} {
+      allow read, write: if true;
+    }
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
