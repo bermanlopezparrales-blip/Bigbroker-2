@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
   Building2,
   Check,
+  ChevronDown,
   CreditCard,
   Globe,
   Laptop,
   Lock,
+  MessageCircle,
   MessageSquare,
+  Play,
   Rocket,
   ShieldCheck,
   Smartphone,
@@ -22,11 +25,32 @@ import {
   fetchBillingPlans,
 } from '../../services/saasBillingService';
 import { SaasCheckoutModal } from './SaasCheckoutModal';
+import { VideoShowcaseSection } from './VideoShowcaseSection';
+import { RoiAndFunnelSection } from './RoiAndFunnelSection';
 
 interface SaasLandingPageProps {
   onOpenDemoCatalog: () => void;
   onOpenCrmLogin: () => void;
 }
+
+const FAQ_ITEMS = [
+  {
+    q: '¿Necesito descargarla de Google Play o App Store?',
+    a: 'No. BigBroker 2 funciona como Web App + PWA de última generación: la instalas en 1 clic directamente en Windows, Mac, Android y iPhone con ícono propio y pantalla completa, sin comisiones de tiendas ni bloqueos.',
+  },
+  {
+    q: '¿Cómo funciona el pago a plazos en Costa Rica?',
+    a: 'Puedes pagar el plan anual 100% al contado por SINPE Móvil (con 20% de descuento y 0% recargo), o dividirlo en 3, 6 o 12 cuotas bancarias (Tasa Cero / MiniCuotas) vía Onvo Pay / Tilopay, o pagar mes a mes con suscripción SaaS.',
+  },
+  {
+    q: '¿Funciona fuera de Costa Rica (Nicaragua, Panamá, México, EE. UU.)?',
+    a: 'Sí. Cambias la región a Internacional y pagas en USD con tarjeta, Apple Pay o PayPal a través de Lemon Squeezy o Paddle. Todo el CRM, catálogo y monedas se adaptan a tu país.',
+  },
+  {
+    q: '¿Mis clientes y propiedades quedan mezclados con otras agencias?',
+    a: 'Nunca. Cada suscripción opera en un espacio aislado con su propia marca, catálogo, SEO independiente y directorio privado de clientes.',
+  },
+];
 
 export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
   onOpenDemoCatalog,
@@ -36,10 +60,16 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
   const [region, setRegion] = useState<BillingRegion>('CR');
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('full_100');
   const [selectedPlan, setSelectedPlan] = useState<SaasPlan | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     fetchBillingPlans().then(setBillingData);
   }, []);
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const getPriceDisplay = (plan: SaasPlan) => {
     if (region === 'CR') {
@@ -78,8 +108,27 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
     };
   };
 
+  const salesPhone = (billingData.gateways.CR.sinpe.phone || '+50670255586').replace(/\D/g, '');
+  const whatsappDirectUrl = `https://wa.me/${salesPhone}?text=${encodeURIComponent(
+    'Hola! Quiero información y una demo rápida de BigBroker 2 (Oferta Fundadores).'
+  )}`;
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      {/* Barra Superior de Oferta Fundadores (Meta 30 primeros clientes) */}
+      <div className="bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 text-slate-950 text-xs sm:text-sm font-extrabold py-2 px-4 text-center">
+        <span>
+          Oferta Fundadores (Primeros 30 Corredores): 20% OFF en pago anual + Onboarding 1-a-1 Gratis ·{' '}
+        </span>
+        <button
+          type="button"
+          onClick={() => scrollToSection('embudo')}
+          className="underline underline-offset-2 hover:opacity-80 cursor-pointer"
+        >
+          Reservar mi cupo ahora →
+        </button>
+      </div>
+
       {/* Header Comercial */}
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -95,13 +144,28 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             </div>
           </div>
 
+          <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-300">
+            <button type="button" onClick={() => scrollToSection('videos')} className="hover:text-amber-400 transition cursor-pointer">
+              Videos & Demos IA
+            </button>
+            <button type="button" onClick={() => scrollToSection('embudo')} className="hover:text-amber-400 transition cursor-pointer">
+              Calculadora ROI
+            </button>
+            <button type="button" onClick={() => scrollToSection('planes')} className="hover:text-amber-400 transition cursor-pointer">
+              Planes y Precios
+            </button>
+            <button type="button" onClick={() => scrollToSection('faq')} className="hover:text-amber-400 transition cursor-pointer">
+              Preguntas
+            </button>
+          </nav>
+
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={onOpenDemoCatalog}
               className="text-xs sm:text-sm font-semibold text-slate-300 hover:text-white px-3 py-2 rounded-xl hover:bg-slate-800/70 transition cursor-pointer"
             >
-              Ver Demo Catálogo
+              Demo en Vivo
             </button>
             <button
               type="button"
@@ -114,9 +178,9 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden pt-16 pb-20 px-4 sm:px-6">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.14),_transparent_60%)] pointer-events-none" />
+      {/* Hero de Alta Conversión */}
+      <section className="relative overflow-hidden pt-14 pb-20 px-4 sm:px-6">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.16),_transparent_60%)] pointer-events-none" />
         <div className="max-w-5xl mx-auto text-center relative">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-300 mb-6">
             <Sparkles className="w-3.5 h-3.5" />
@@ -125,28 +189,36 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.08]">
             El CRM Inmobiliario con IA diseñado para{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500">
-              cerrar más ventas
+              cerrar 3x más ventas
             </span>
           </h1>
           <p className="mt-6 text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
             Catálogo público con SEO aislado, fichas técnicas profesionales, calculadora hipotecaria,
             Smart Matching, Copiloto IA y automatización WhatsApp. Instálalo directo en cualquier
-            dispositivo sin intermediarios.
+            dispositivo sin comisiones de tiendas.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#planes"
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-7 py-3.5 text-sm sm:text-base shadow-lg shadow-amber-500/25 transition"
+            <button
+              type="button"
+              onClick={() => scrollToSection('embudo')}
+              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-7 py-3.5 text-sm sm:text-base shadow-lg shadow-amber-500/25 transition cursor-pointer"
             >
-              <Rocket className="w-4 h-4" /> Ver Planes y Suscribirme
-            </a>
+              <Rocket className="w-4 h-4" /> Solicitar Demo + Oferta Fundadores
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('videos')}
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-3.5 text-sm sm:text-base transition cursor-pointer"
+            >
+              <Play className="w-4 h-4 text-amber-400 fill-amber-400" /> Ver Videos de Uso e IA
+            </button>
             <button
               type="button"
               onClick={onOpenDemoCatalog}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-3.5 text-sm sm:text-base transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-800 bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white font-semibold px-5 py-3.5 text-sm transition cursor-pointer"
             >
-              <Building2 className="w-4 h-4 text-amber-400" /> Explorar Demo en Vivo
+              <Building2 className="w-4 h-4 text-amber-400" /> Probar Catálogo
             </button>
           </div>
 
@@ -167,8 +239,17 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         </div>
       </section>
 
+      {/* Hub de Videos Promocionales IA y Demos de Uso */}
+      <VideoShowcaseSection
+        onOpenDemo={onOpenDemoCatalog}
+        onScrollToFunnel={() => scrollToSection('embudo')}
+      />
+
+      {/* Calculadora ROI + Embudo de Captación con UTM Tracking */}
+      <RoiAndFunnelSection onOpenDemo={onOpenDemoCatalog} />
+
       {/* Sección de Planes y Precios */}
-      <section id="planes" className="py-16 px-4 sm:px-6 border-t border-slate-900 bg-slate-950">
+      <section id="planes" className="py-20 px-4 sm:px-6 border-t border-slate-900 bg-slate-950">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-black text-white">
@@ -181,7 +262,6 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             </p>
           </div>
 
-          {/* Controles de Región y Modalidad */}
           <div className="mt-8 flex flex-col md:flex-row items-center justify-center gap-4">
             <div className="inline-flex p-1 rounded-2xl bg-slate-900 border border-slate-800">
               <button
@@ -240,7 +320,6 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             </div>
           </div>
 
-          {/* Grid de 4 Planes */}
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {billingData.plans.map((plan) => {
               const price = getPriceDisplay(plan);
@@ -310,9 +389,46 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         </div>
       </section>
 
+      {/* FAQ Anti-objeciones */}
+      <section id="faq" className="py-16 px-4 sm:px-6 border-t border-slate-900 bg-slate-950/80">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-black text-white text-center">Preguntas frecuentes</h2>
+          <div className="mt-8 space-y-3">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={idx} className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-bold text-white cursor-pointer"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown className={`w-4 h-4 text-amber-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && <div className="px-5 pb-4 text-xs sm:text-sm text-slate-300 leading-relaxed">{item.a}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <footer className="border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} BigBroker 2 SaaS · Plataforma Independiente Multi-Agente para Bienes Raíces.
       </footer>
+
+      {/* Botón Flotante de WhatsApp Comercial para Cierre Directo */}
+      <a
+        href={whatsappDirectUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-3 text-xs sm:text-sm shadow-2xl shadow-emerald-500/30 transition"
+        aria-label="Hablar por WhatsApp sobre BigBroker 2"
+      >
+        <MessageCircle className="w-5 h-5" />
+        <span className="hidden sm:inline">Demo por WhatsApp</span>
+      </a>
 
       <SaasCheckoutModal
         isOpen={Boolean(selectedPlan)}

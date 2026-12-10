@@ -95,3 +95,23 @@ CREATE TABLE IF NOT EXISTS brokerflow_state (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     PRIMARY KEY (instance_id, collection_name)
 );
+
+-- 6. LEADS DEL EMBUDO DE MERCADEO Y CAMPAÑAS (Con atribución UTM)
+CREATE TABLE IF NOT EXISTS saas_marketing_leads (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    full_name TEXT NOT NULL,
+    agency_name TEXT,
+    email TEXT,
+    whatsapp TEXT NOT NULL,
+    country TEXT DEFAULT 'CR',
+    team_size TEXT DEFAULT '1',
+    main_goal TEXT DEFAULT 'organizar_crm',
+    utm_source TEXT DEFAULT 'direct',
+    utm_medium TEXT DEFAULT 'organic',
+    utm_campaign TEXT DEFAULT 'founders_30',
+    source_section TEXT DEFAULT 'funnel_form',
+    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'demo_scheduled', 'won', 'lost')),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_saas_marketing_leads_campaign ON saas_marketing_leads(utm_campaign, created_at DESC);
