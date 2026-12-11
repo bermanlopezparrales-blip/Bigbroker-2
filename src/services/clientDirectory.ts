@@ -18,6 +18,7 @@ import { linkClientToProperty } from './propertiesService';
 import { getSettingsDocId, getActiveInstancePort } from './agencySettingsService';
 import { getStoredCrmSession } from '../utils/crmPermissions';
 import recoveredRealClientsData from '../data/recoveredRealClients.json';
+import { DEMO_BIGBROKER_CLIENTS } from '../data/demoBigBrokerSeed';
 
 export const RECOVERED_REAL_CLIENTS: ClientRecord[] = (recoveredRealClientsData as any[]) || [];
 
@@ -794,6 +795,20 @@ export function getLocalClients(): ClientRecord[] {
         } catch (_) {}
         return cleanReal;
       }
+    }
+
+    // 3. Semilla demostrativa de BigBroker 2 (20 clientes ficticios con presupuestos y zonas reales para probar Smart Matching)
+    if (DEMO_BIGBROKER_CLIENTS && DEMO_BIGBROKER_CLIENTS.length > 0) {
+      const demoSeed = deduplicateClients(
+        (DEMO_BIGBROKER_CLIENTS as ClientRecord[])
+          .filter((c) => !deletedClientIds.has(String(c.id)))
+          .map((c) => ({
+            ...c,
+            divisionCrm: resolveClientDivision(c),
+          }))
+      );
+      cachedClients = demoSeed;
+      return demoSeed;
     }
 
     return [];

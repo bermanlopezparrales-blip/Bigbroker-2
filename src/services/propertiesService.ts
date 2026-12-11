@@ -1,6 +1,7 @@
 import { Property, PropertyDispatchLog, AgencySettings, AgentProfile } from '../types';
 import { isInternalBrokerageBadge, isPropertyRentalOnly } from '../utils/propertyLocalization';
 import { PROPERTIES_DATA, CRM_FEATURED_PROPERTY } from '../data/initialData';
+import { DEMO_BIGBROKER_PROPERTIES } from '../data/demoBigBrokerSeed';
 import { DEFAULT_AGENTS, getLocalAgencySettings, getSettingsDocId } from './agencySettingsService';
 import { collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, writeBatch } from 'firebase/firestore';
 import { db, cleanFirestoreData } from './firebase';
@@ -169,27 +170,26 @@ export function getStoredProperties(): Property[] {
       : null;
     if (raw !== null) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
+      if (Array.isArray(parsed) && parsed.length > 0) {
         const filtered = parsed
           .filter((p) => Boolean(p && p.id) && !deletedPropertyIds.has(String(p.id)) && p.status !== 'inactiva' && p.status !== 'papelera')
           .slice(0, MAX_PROPERTIES_CAPACITY);
-        cachedProperties = filtered.map(normalizeProperty);
-        // Migrar al key principal si venía de un caché previo
-        try {
-          if (typeof window !== 'undefined' && !localStorage.getItem(primaryKey) && cachedProperties.length > 0) {
-            localStorage.setItem(primaryKey, JSON.stringify(cachedProperties));
-          }
-        } catch (_) {}
-        return cachedProperties;
+        if (filtered.length > 0) {
+          cachedProperties = filtered.map(normalizeProperty);
+          return cachedProperties;
+        }
       }
     }
   } catch (e) {
     console.warn('Error leyendo propiedades locales:', e);
   }
 
-  // Base inicial limpia: 0 propiedades hasta que el servidor o usuario proporcione datos
-  cachedProperties = [];
-  return [];
+  // Catálogo demostrativo de BigBroker 2 (20 propiedades de alto valor con imágenes y videos, 100% sanitizadas)
+  const seeded = (DEMO_BIGBROKER_PROPERTIES as Property[])
+    .filter((p) => Boolean(p && p.id) && !deletedPropertyIds.has(String(p.id)))
+    .map(normalizeProperty);
+  cachedProperties = seeded;
+  return seeded;
 }
 
 /**
