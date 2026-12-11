@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { Play, Sparkles, CheckCircle2, Film, ArrowRight, Video, Clapperboard } from 'lucide-react';
+import {
+  Play,
+  Sparkles,
+  CheckCircle2,
+  Film,
+  ArrowRight,
+  Video,
+  Clapperboard,
+  Monitor,
+  Smartphone,
+  Download,
+} from 'lucide-react';
 import { MARKETING_VIDEOS, MarketingVideoItem } from '../../config/marketingVideos';
 
 interface VideoShowcaseSectionProps {
@@ -12,19 +23,25 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
   onScrollToFunnel,
 }) => {
   const [activeVideo, setActiveVideo] = useState<MarketingVideoItem>(MARKETING_VIDEOS[0]);
+  const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
+
+  const currentSrc =
+    orientation === 'vertical' && activeVideo.verticalVideoUrl
+      ? activeVideo.verticalVideoUrl
+      : activeVideo.videoUrl;
 
   return (
     <section id="videos" className="py-20 px-4 sm:px-6 border-t border-slate-900 bg-slate-950/90">
       <div className="max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
-            <Clapperboard className="w-3.5 h-3.5" /> Videos Promocionales IA & Demos en Vivo
+            <Clapperboard className="w-3.5 h-3.5" /> Videos Promocionales IA · Horizontal 16:9 & Vertical 9:16
           </span>
           <h2 className="mt-4 text-3xl sm:text-4xl font-black text-white">
             Mira cómo BigBroker 2 transforma tu negocio en minutos
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-400">
-            Explora nuestros videos promocionales creados con Inteligencia Artificial y recorridos reales de uso para cada módulo del CRM.
+            Reproduce los videos promocionales con voz femenina latinoamericana natural en formato web (16:9) o formato Reels/TikTok (9:16).
           </p>
         </div>
 
@@ -32,30 +49,85 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Reproductor Principal */}
           <div className="lg:col-span-8 rounded-3xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-2xl">
-            <div className="relative aspect-video bg-slate-950 flex items-center justify-center overflow-hidden">
-              {activeVideo.videoUrl ? (
+            {/* Barra de cambio de formato Horizontal / Vertical + Descarga */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-950/80">
+              <div className="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setOrientation('horizontal')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    orientation === 'horizontal'
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Monitor className="w-3.5 h-3.5" /> Horizontal 16:9 (Web / Ads)
+                </button>
+                {activeVideo.verticalVideoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setOrientation('vertical')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                      orientation === 'vertical'
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" /> Vertical 9:16 (Reels / TikTok)
+                  </button>
+                )}
+              </div>
+
+              {currentSrc && (
+                <a
+                  href={currentSrc}
+                  download
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition"
+                >
+                  <Download className="w-3.5 h-3.5 text-amber-400" /> Descargar MP4
+                </a>
+              )}
+            </div>
+
+            <div className="relative bg-slate-950 flex items-center justify-center overflow-hidden">
+              {currentSrc ? (
                 activeVideo.playerType === 'iframe' ? (
-                  <iframe
-                    src={activeVideo.videoUrl}
-                    title={activeVideo.title}
-                    className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                  <div className="w-full aspect-video">
+                    <iframe
+                      src={currentSrc}
+                      title={activeVideo.title}
+                      className="w-full h-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : orientation === 'vertical' ? (
+                  <div className="w-full py-4 flex items-center justify-center bg-[radial-gradient(ellipse_at_center,_rgba(245,158,11,0.12),_rgba(2,6,23,1)_70%)]">
+                    <video
+                      key={`${activeVideo.id}-vertical`}
+                      src={currentSrc}
+                      poster={activeVideo.posterUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="h-[520px] sm:h-[580px] aspect-[9/16] rounded-2xl shadow-2xl border border-slate-800 bg-black object-cover"
+                    />
+                  </div>
                 ) : (
-                  <video
-                    key={activeVideo.id}
-                    src={activeVideo.videoUrl}
-                    poster={activeVideo.posterUrl}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="w-full h-full object-cover"
-                  />
+                  <div className="w-full aspect-video">
+                    <video
+                      key={`${activeVideo.id}-horizontal`}
+                      src={currentSrc}
+                      poster={activeVideo.posterUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 )
               ) : (
-                /* Vista teatral interactiva lista para conectar tu video MP4/YouTube */
-                <div className="relative w-full h-full p-6 sm:p-10 flex flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.22),_rgba(15,23,42,0.96)_65%)]">
+                <div className="relative w-full aspect-video p-6 sm:p-10 flex flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.22),_rgba(15,23,42,0.96)_65%)]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-300">
                       <Sparkles className="w-3.5 h-3.5" /> {activeVideo.badge}
@@ -64,7 +136,6 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
                       {activeVideo.duration}
                     </span>
                   </div>
-
                   <div className="my-auto text-center max-w-xl mx-auto">
                     <button
                       type="button"
@@ -77,16 +148,12 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
                     <p className="mt-5 text-lg sm:text-2xl font-extrabold text-white leading-snug">
                       “{activeVideo.scriptHook}”
                     </p>
-                    <p className="mt-2 text-xs text-slate-400">
-                      Listo para incrustar tu video IA (YouTube, Vimeo o MP4 en Cloudflare R2) · Haz clic en Play para abrir la demo interactiva en vivo
-                    </p>
                   </div>
-
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 border-t border-slate-800/80 pt-3">
                     <span className="inline-flex items-center gap-1.5">
-                      <Film className="w-3.5 h-3.5 text-amber-400" /> Producción IA + Grabación real de pantalla
+                      <Film className="w-3.5 h-3.5 text-amber-400" /> Producción IA
                     </span>
-                    <span className="text-emerald-400 font-semibold">HD 1080p · Optimizado móvil</span>
+                    <span className="text-emerald-400 font-semibold">HD · Optimizado móvil</span>
                   </div>
                 </div>
               )}
@@ -94,11 +161,9 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
 
             {/* Detalle y CTA debajo del video */}
             <div className="p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h3 className="text-xl font-extrabold text-white">{activeVideo.title}</h3>
-                  <p className="text-sm text-slate-400 mt-1">{activeVideo.summary}</p>
-                </div>
+              <div>
+                <h3 className="text-xl font-extrabold text-white">{activeVideo.title}</h3>
+                <p className="text-sm text-slate-400 mt-1">{activeVideo.summary}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
@@ -135,7 +200,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
           {/* Lista de Videos */}
           <div className="lg:col-span-4 space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
-              <Video className="w-3.5 h-3.5 text-amber-400" /> Biblioteca de Videos ({MARKETING_VIDEOS.length})
+              <Video className="w-3.5 h-3.5 text-amber-400" /> Biblioteca Oficial ({MARKETING_VIDEOS.length} Guiones · 6 Videos)
             </div>
             {MARKETING_VIDEOS.map((item) => {
               const isSelected = item.id === activeVideo.id;
