@@ -54,6 +54,7 @@ import { getActiveAdvisor, DEFAULT_AGENTS } from './services/agencySettingsServi
 import { AgentDigitalCard } from './components/agent/AgentDigitalCard';
 import { AgentDigitalCardModal } from './components/agent/AgentDigitalCardModal';
 import { SaasLandingPage } from './components/saas/SaasLandingPage';
+import { SaasAnalyticsDashboard } from './components/saas/SaasAnalyticsDashboard';
 import { findAgentByQuery } from './utils/vcardGenerator';
 import { isPropertyPubliclyVisible } from './utils/propertyCommercialScheme';
 import { AgentProfile } from './types';
@@ -63,11 +64,12 @@ function AppContent() {
   const { t, language } = useLanguage();
   const { settings } = useAgencySettings();
   const activeAdvisor = getActiveAdvisor(user, settings);
-  const [currentView, setCurrentView] = useState<'saas' | 'public' | 'crm'>(() => {
+  const [currentView, setCurrentView] = useState<'saas' | 'public' | 'crm' | 'stats'>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       // Si la URL contiene un parametro de ficha o propiedad, SIEMPRE abrir en vista publica
       if (params.get('ficha') || params.get('propiedad')) return 'public';
+      if (params.get('view') === 'stats') return 'stats';
       if (params.get('view') === 'crm') return 'crm';
       if (params.get('view') === 'demo' || params.get('view') === 'public') return 'public';
       const saved = sessionStorage.getItem('bbr_current_view');
@@ -639,7 +641,16 @@ function AppContent() {
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex flex-col w-full transition-colors duration-200">
       {/* Main Container - Ancho completo fluido en PC y pantallas de cualquier resolución */}
       <div className="w-full min-h-screen bg-[var(--bg-main)] flex flex-col relative">
-        {currentView === 'saas' ? (
+        {currentView === 'stats' ? (
+          <SaasAnalyticsDashboard
+            onBack={() => {
+              if (typeof window !== 'undefined') {
+                window.history.replaceState({}, '', '/');
+              }
+              setCurrentView('saas');
+            }}
+          />
+        ) : currentView === 'saas' ? (
           <SaasLandingPage
             onOpenDemoCatalog={() => {
               window.scrollTo({ top: 0, left: 0, behavior: 'instant' });

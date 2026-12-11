@@ -27,6 +27,7 @@ import {
 import { SaasCheckoutModal } from './SaasCheckoutModal';
 import { VideoShowcaseSection } from './VideoShowcaseSection';
 import { RoiAndFunnelSection } from './RoiAndFunnelSection';
+import { startSaasPageTracking, trackSaasEvent } from '../../services/saasAnalyticsTracker';
 
 interface SaasLandingPageProps {
   onOpenDemoCatalog: () => void;
@@ -64,9 +65,11 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
 
   useEffect(() => {
     fetchBillingPlans().then(setBillingData);
+    return startSaasPageTracking(['hero', 'videos', 'embudo', 'planes', 'faq']);
   }, []);
 
   const scrollToSection = (id: string) => {
+    trackSaasEvent('click', id, `Navegar a sección: ${id}`);
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
@@ -179,7 +182,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
       </header>
 
       {/* Hero de Alta Conversión */}
-      <section className="relative overflow-hidden pt-14 pb-20 px-4 sm:px-6">
+      <section id="hero" className="relative overflow-hidden pt-14 pb-20 px-4 sm:px-6">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.16),_transparent_60%)] pointer-events-none" />
         <div className="max-w-5xl mx-auto text-center relative">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-300 mb-6">
@@ -363,7 +366,10 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => setSelectedPlan(plan)}
+                    onClick={() => {
+                      trackSaasEvent('plan_open', 'planes', `Plan: ${plan.name} (${region}/${paymentMode})`);
+                      setSelectedPlan(plan);
+                    }}
                     className={`mt-8 w-full rounded-2xl py-3 px-4 text-sm font-extrabold transition cursor-pointer flex items-center justify-center gap-2 ${
                       isHighlighted
                         ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
@@ -423,6 +429,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         href={whatsappDirectUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackSaasEvent('click', 'whatsapp', 'Botón Flotante Demo WhatsApp')}
         className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-3 text-xs sm:text-sm shadow-2xl shadow-emerald-500/30 transition"
         aria-label="Hablar por WhatsApp sobre BigBroker 2"
       >

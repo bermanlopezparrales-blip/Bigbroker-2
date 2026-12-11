@@ -12,6 +12,7 @@ import {
   Download,
 } from 'lucide-react';
 import { MARKETING_VIDEOS, MarketingVideoItem } from '../../config/marketingVideos';
+import { trackSaasEvent } from '../../services/saasAnalyticsTracker';
 
 interface VideoShowcaseSectionProps {
   onOpenDemo: () => void;
@@ -110,6 +111,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
                       controls
                       playsInline
                       preload="metadata"
+                      onPlay={() => trackSaasEvent('video_play', 'videos', `Play 9:16: ${activeVideo.id}`)}
                       className="h-[520px] sm:h-[580px] aspect-[9/16] rounded-2xl shadow-2xl border border-slate-800 bg-black object-cover"
                     />
                   </div>
@@ -122,6 +124,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
                       controls
                       playsInline
                       preload="metadata"
+                      onPlay={() => trackSaasEvent('video_play', 'videos', `Play 16:9: ${activeVideo.id}`)}
                       className="w-full h-full object-cover"
                     />
                   </div>

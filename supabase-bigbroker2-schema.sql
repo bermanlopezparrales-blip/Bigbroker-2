@@ -115,3 +115,24 @@ CREATE TABLE IF NOT EXISTS saas_marketing_leads (
 );
 
 CREATE INDEX IF NOT EXISTS idx_saas_marketing_leads_campaign ON saas_marketing_leads(utm_campaign, created_at DESC);
+
+-- 7. ANALÍTICA DE TRÁFICO, TIEMPO POR SECCIÓN, CLICS Y UTMS ($0/mes)
+CREATE TABLE IF NOT EXISTS saas_analytics_events (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    session_id TEXT NOT NULL,
+    visitor_id TEXT NOT NULL,
+    event_type TEXT NOT NULL CHECK (event_type IN ('page_view', 'section_dwell', 'click', 'video_play', 'plan_open', 'session_end')),
+    section_id TEXT,
+    target_label TEXT,
+    duration_sec NUMERIC(10, 2) DEFAULT 0,
+    scroll_pct INTEGER DEFAULT 0,
+    utm_source TEXT DEFAULT 'direct',
+    utm_medium TEXT DEFAULT 'organic',
+    utm_campaign TEXT DEFAULT 'none',
+    device_type TEXT DEFAULT 'desktop',
+    referrer TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_saas_analytics_created ON saas_analytics_events(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_saas_analytics_type ON saas_analytics_events(event_type, created_at DESC);
