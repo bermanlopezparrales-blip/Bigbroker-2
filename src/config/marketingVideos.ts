@@ -43,11 +43,11 @@ export const MARKETING_VIDEOS: MarketingVideoItem[] = [
   {
     id: 'demo-crm-matching',
     category: 'demo_crm',
-    badge: 'Guion 2 · Demo Efecto Wow · 16:9 & 9:16',
-    title: 'Proyéctate como una agencia internacional en 60 segundos',
+    badge: 'Guion 2 · Grabación Real de Pantalla + Voz IA · 16:9 & 9:16',
+    title: 'Demo "El Efecto Wow": Recorrido real de BigBroker 2 en 39 segundos',
     duration: '00:39',
     summary:
-      'Muestra el catálogo con SEO, fichas en modo agencia y colegaje, Smart Matching automático y Copiloto IA. Listo en Horizontal (web) y Vertical (TikTok/Reels).',
+      'Grabación real en vivo de la interfaz de BigBroker 2 (Escritorio 16:9 y Móvil 9:16) narrada con voz femenina latinoamericana: catálogo con SEO, fichas pro, calculadora ROI y planes.',
     videoUrl: '/videos/guion2-demo-crm.mp4',
     verticalVideoUrl: '/videos/guion2-demo-crm-vertical.mp4',
     posterUrl: '/videos/guion2-demo-crm-poster.jpg',
