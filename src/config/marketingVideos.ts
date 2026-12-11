@@ -48,9 +48,9 @@ export const MARKETING_VIDEOS: MarketingVideoItem[] = [
     duration: '00:49',
     summary:
       'Grabación real en vivo de BigBroker (ejemplo real bermanbienesraices.com) con voz femenina latinoamericana (es-CO-SalomeNeural): propiedades reales con SEO, fichas en Modo Agencia y Colegaje, CRM Smart Matching, Publicador en Redes Sociales y Copiloto IA.',
-    videoUrl: '/videos/guion2-demo-crm.mp4',
-    verticalVideoUrl: '/videos/guion2-demo-crm-vertical.mp4',
-    posterUrl: '/videos/guion2-demo-crm-poster.jpg',
+    videoUrl: '/videos/guion2-demo-berman-v2.mp4',
+    verticalVideoUrl: '/videos/guion2-demo-berman-v2-vertical.mp4',
+    posterUrl: '/videos/guion2-demo-berman-v2-poster.jpg',
     playerType: 'mp4',
     highlights: [
       'Catálogo real con SEO + Fichas en Modo Agencia y Colegaje + calculadora bancaria',
@@ -69,9 +69,9 @@ export const MARKETING_VIDEOS: MarketingVideoItem[] = [
     duration: '00:49',
     summary:
       'Demostración real dentro del CRM de BigBroker con voz femenina latinoamericana (es-CO-SalomeNeural): atención nocturna 24/7 por WhatsApp, calificación de presupuesto con IA y agendamiento automático en el calendario del CRM.',
-    videoUrl: '/videos/guion3-bot-whatsapp.mp4',
-    verticalVideoUrl: '/videos/guion3-bot-whatsapp-vertical.mp4',
-    posterUrl: '/videos/guion3-bot-whatsapp-poster.jpg',
+    videoUrl: '/videos/guion3-bot-agenda-v2.mp4',
+    verticalVideoUrl: '/videos/guion3-bot-agenda-v2-vertical.mp4',
+    posterUrl: '/videos/guion3-bot-agenda-v2-poster.jpg',
     playerType: 'mp4',
     highlights: [
       'Bot WhatsApp 24/7 operando dentro del CRM (ejemplo real de atención a las 10:00 PM)',

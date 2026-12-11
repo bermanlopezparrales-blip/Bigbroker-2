@@ -1,5 +1,5 @@
-// BrokerFlow - Modern Service Worker (Network-First HTML & Instant Cache Purge)
-const CACHE_NAME = 'brokerflow-pwa-v5';
+// BigBroker 2 - Modern Service Worker (Network-First HTML & Instant Cache Purge)
+const CACHE_NAME = 'bigbroker2-pwa-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -20,9 +20,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Exclude API, Firebase, and navigation requests (HTML must never be cached statically)
+  // Exclude API, videos, Firebase, and navigation requests (HTML & MP4 must never be cached statically)
   if (
     url.pathname.startsWith('/api') ||
+    url.pathname.startsWith('/videos/') ||
+    url.pathname.endsWith('.mp4') ||
     url.pathname === '/' ||
     url.pathname === '/index.html' ||
     event.request.mode === 'navigate' ||
