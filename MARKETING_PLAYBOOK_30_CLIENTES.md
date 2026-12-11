@@ -86,3 +86,40 @@ Todo el tráfico aterriza en `https://bigbroker-2.pages.dev` con etiquetas **UTM
 | **Mes 1** | Prospección directa (20/día) + 12 Reels IA + Meta Ads CR ($5/día) + Oferta 30 Fundadores | $100 – $150 | **25 – 35 clientes** | **$1,100 – $1,800/mes** *(o +$5,000 en caja si 40% paga anual 100%)* |
 | **Mes 2** | Testimonios en video de fundadores + Retargeting + Referidos + Lanzamiento Nicaragua | $200 – $300 | **55 – 70 clientes** | **$2,500 – $3,800/mes** |
 | **Mes 3** | Upsell a Plan Pro (Bot 24/7 en VPS dedicado de $5/mes) + Alianzas cámaras inmobiliarias | $300 – $500 | **90 – 120 clientes** | **$4,500 – $7,000/mes** |
+
+---
+
+## 6. Kit Viral de Distribución y Copies Listos (Reels, TikTok y Meta Ads)
+
+### A. Copy Viral para **Guion 2 (`guion2-demo-crm-vertical.mp4`)** — Corredores y Agencias
+> ¿Por qué algunos corredores cierran 3X más teniendo las MISMAS propiedades? 🤯🏡
+>
+> Porque dejaron de mandar fotos sueltas y ahora usan **BigBroker 2**:
+> ✅ Tu propia web con SEO (sin competir en portales)
+> ✅ Fichas de lujo en Modo Agencia y Modo Colegaje (sin tu marca)
+> ✅ CRM con Smart Matching automático + Publicador de Redes + Copiloto IA
+>
+> 🔥 **OFERTA FUNDADORES (Primeros 30 cupos):** 20% OFF + pago por SINPE Móvil o a plazos.
+> 👇 Comenta **"DEMO"** y te paso el acceso ahora mismo, o entra directo aquí:
+> `https://bigbroker-2.pages.dev/?utm_source=reels&utm_medium=organic&utm_campaign=guion2_viral`
+>
+> `#bienesraicescostarica #corredoresinmobiliarios #realestatecostarica #bienesraicesnicaragua #crminmobiliario #proptechlatam #asesorinmobiliario #ventasbienesraices #escazu #guanacaste`
+
+### B. Copy Viral para **Guion 3 (`guion3-bot-whatsapp-vertical.mp4`)** — Bot WhatsApp 24/7 + Agenda IA
+> Son las 10:00 PM y te escriben por una casa de $300,000... si tardas 10 minutos, ese cliente ya le escribió a otra agencia. 📲💸
+>
+> Mira dentro del CRM de **BigBroker 2** cómo nuestro **Asistente con IA**:
+> 🤖 Responde WhatsApp 24/7 con información exacta de tus propiedades
+> 💰 Califica el presupuesto real del comprador
+> 📅 Agenda la visita automáticamente en tu calendario
+>
+> Con **1 sola comisión** pagas el sistema por años.
+> 👇 Comenta **"BOT"** o reserva tu cupo de fundadores aquí:
+> `https://bigbroker-2.pages.dev/?utm_source=meta&utm_medium=cpc&utm_campaign=guion3_bot247`
+>
+> `#agenciainmobiliaria #bienesraicescr #inteligenciaartificial #whatsappbot #crm #realestatecr #inversioninmobiliaria #bienesraiceslatam`
+
+### C. Reglas de Viralidad y Alcance Máximo (Algoritmo 2026)
+1. **Regla del comentario disparador ("Comenta DEMO / BOT"):** Cada comentario dispara el alcance orgánico en Instagram Reels y TikTok hasta 5x; respondes con el link UTM y abres conversación directa por DM/WhatsApp.
+2. **Publicación cruzada sin marcas de agua:** Sube el mismo archivo `-vertical.mp4` nativamente a **Instagram Reels, TikTok, YouTube Shorts y Facebook Reels** (los 4 canales a la vez = 4x alcance con el mismo esfuerzo).
+3. **Pauta inteligente ($5/día en Meta Ads):** Usa `guion1-dolor-whatsapp-vertical.mp4` y `guion2-demo-crm-vertical.mp4` en tráfico frío segmentado a Costa Rica (GAM, Guanacaste, Pacífico Central) + Nicaragua (Managua, Granada, Rivas), y usa `guion3-bot-whatsapp-vertical.mp4` en **Retargeting** para cerrar a quienes ya vieron el primer video.
