@@ -7,6 +7,8 @@ export interface MarketingVideoItem {
   summary: string;
   /** Pega aquí tu enlace de YouTube (embed), Vimeo, Loom o MP4 directo en Cloudflare R2 */
   videoUrl: string;
+  /** Imagen miniatura opcional para reproductor MP4 */
+  posterUrl?: string;
   /** Tipo de reproductor: 'iframe' para YouTube/Vimeo/Loom o 'mp4' para Cloudflare R2 */
   playerType: 'iframe' | 'mp4';
   highlights: string[];
@@ -18,12 +20,13 @@ export const MARKETING_VIDEOS: MarketingVideoItem[] = [
   {
     id: 'ai-promo-main',
     category: 'promo_ia',
-    badge: 'Video Promocional IA · 60s',
-    title: 'Cómo cerrar 3x más ventas inmobiliarias sin perder leads en WhatsApp',
-    duration: '01:00',
+    badge: 'Video Promocional IA · 44s · EN VIVO',
+    title: 'Guion 1: Cómo cerrar 3x más ventas inmobiliarias sin perder leads en WhatsApp',
+    duration: '00:44',
     summary:
-      'Presentación comercial creada con Inteligencia Artificial mostrando el antes y después de una agencia inmobiliaria en Costa Rica y LATAM al centralizar propiedades, fichas y seguimiento en BigBroker 2.',
-    videoUrl: '', // Reemplaza con tu URL de YouTube/R2 MP4 cuando subas el video IA
+      'Video promocional oficial creado con Inteligencia Artificial (locución neuronal Costa Rica + escenas cinematográficas + subtítulos dinámicos), listo para la landing, Meta Ads y Reels.',
+    videoUrl: '/videos/guion1-dolor-whatsapp.mp4',
+    posterUrl: '/videos/guion1-poster.jpg',
     playerType: 'mp4',
     highlights: [
       'Catálogo propio con tu marca y SEO independiente (sin competir con otros corredores)',

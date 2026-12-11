@@ -46,8 +46,10 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
                   <video
                     key={activeVideo.id}
                     src={activeVideo.videoUrl}
+                    poster={activeVideo.posterUrl}
                     controls
                     playsInline
+                    preload="metadata"
                     className="w-full h-full object-cover"
                   />
                 )
