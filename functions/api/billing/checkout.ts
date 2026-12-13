@@ -182,6 +182,57 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
       }
     }
 
+    // Checkout vivo con Paddle (Internacional — Merchant of Record, Nicaragua / LATAM / USA / Global)
+    if (normalizedProvider === "paddle" && env.PADDLE_API_KEY) {
+      const PADDLE_PRICE_MAP: Record<string, { monthly: string; annual: string }> = {
+        senior: {
+          monthly: env.PADDLE_PRICE_SENIOR_MONTHLY || "pri_01m9q2cmz4cxm2kpwznrfxcvxm",
+          annual: env.PADDLE_PRICE_SENIOR_ANNUAL || "pri_01m9q2d0x46fw5qb5s3czpzp4w",
+        },
+        master: {
+          monthly: env.PADDLE_PRICE_MASTER_MONTHLY || "pri_01m9q2e0mrehm1rs93zb3jmmbg",
+          annual: env.PADDLE_PRICE_MASTER_ANNUAL || "pri_01m9q2eex523xzwmrdw8smk5a7",
+        },
+        pro: {
+          monthly: env.PADDLE_PRICE_PRO_MONTHLY || "pri_01m9q2f6wepr9ysdbpc8vte8mq",
+          annual: env.PADDLE_PRICE_PRO_ANNUAL || "pri_01m9q2fcmg9h1de1rs7zt7tazg",
+        },
+        promaster: {
+          monthly: env.PADDLE_PRICE_PROMASTER_MONTHLY || "pri_01m9q2g2kj14vfy8rp0t4ta0t2",
+          annual: env.PADDLE_PRICE_PROMASTER_ANNUAL || "pri_01m9q2g837zebh9wpeyftex4kd",
+        },
+      };
+      const pricePair = PADDLE_PRICE_MAP[plan.id];
+      const priceId = pricePair ? (billingCycle === "monthly" ? pricePair.monthly : pricePair.annual) : null;
+      if (priceId) {
+        const paddleBase =
+          env.PADDLE_ENVIRONMENT === "sandbox"
+            ? "https://sandbox-api.paddle.com"
+            : "https://api.paddle.com";
+        const paddleResp = await fetch(`${paddleBase}/transactions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${env.PADDLE_API_KEY}`,
+          },
+          body: JSON.stringify({
+            items: [{ price_id: priceId, quantity: 1 }],
+            custom_data: {
+              tenant_id: tenantId,
+              order_ref: orderRef,
+              plan_id: plan.id,
+              owner_email: emailClean,
+              agency_name: agencyName,
+            },
+          }),
+        });
+        if (paddleResp.ok) {
+          const paddleJson: any = await paddleResp.json();
+          checkoutUrl = paddleJson?.data?.checkout?.url || null;
+        }
+      }
+    }
+
     // Checkout vivo con Onvo Pay (Costa Rica)
     if (normalizedProvider === "onvo" && env.ONVO_SECRET_KEY) {
       const base = env.ONVO_CHECKOUT_BASE_URL || "https://api.onvopay.com/v1";
