@@ -31,7 +31,7 @@ export const SaasCheckoutModal: React.FC<SaasCheckoutModalProps> = ({
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(initialMode);
   const [installmentsCount, setInstallmentsCount] = useState<number>(6);
   const [provider, setProvider] = useState<PaymentProvider>(
-    region === 'CR' ? (initialMode === 'full_100' ? 'sinpe' : 'onvo') : 'lemonsqueezy'
+    region === 'CR' ? (initialMode === 'full_100' ? 'sinpe' : 'onvo') : 'paddle'
   );
 
   const [agencyName, setAgencyName] = useState('');
@@ -84,7 +84,7 @@ export const SaasCheckoutModal: React.FC<SaasCheckoutModalProps> = ({
     } else {
       setCountryCode('NI');
       if (paymentMode === 'installments_bank') setPaymentMode('recurring_monthly');
-      setProvider('lemonsqueezy');
+      setProvider('paddle');
     }
   };
 
