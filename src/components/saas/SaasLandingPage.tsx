@@ -65,6 +65,11 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
 
   useEffect(() => {
     fetchBillingPlans().then(setBillingData);
+    if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/pricing') {
+      setTimeout(() => {
+        document.getElementById('planes')?.scrollIntoView({ behavior: 'smooth' });
+      }, 180);
+    }
     return startSaasPageTracking(['hero', 'videos', 'embudo', 'planes', 'faq']);
   }, []);
 
@@ -420,8 +425,16 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         </div>
       </section>
 
-      <footer className="border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} BigBroker 2 SaaS · Plataforma Independiente Multi-Agente para Bienes Raíces.
+      <footer className="border-t border-slate-900 py-10 px-4 text-center text-xs text-slate-400 space-y-3">
+        <div className="flex flex-wrap items-center justify-center gap-5 font-semibold text-slate-300">
+          <a href="/pricing" className="hover:text-amber-400 transition">Pricing / Precios</a>
+          <a href="/terms" className="hover:text-amber-400 transition">Terms of Service / Términos</a>
+          <a href="/privacy" className="hover:text-amber-400 transition">Privacy Policy / Privacidad</a>
+          <a href="/refunds" className="hover:text-amber-400 transition">Refund Policy / Reembolsos</a>
+        </div>
+        <div className="text-slate-500">
+          © {new Date().getFullYear()} BigBroker 2 SaaS · Plataforma Independiente Multi-Agente para Bienes Raíces · bermanlopezparrales@gmail.com
+        </div>
       </footer>
 
       {/* Botón Flotante de WhatsApp Comercial para Cierre Directo */}

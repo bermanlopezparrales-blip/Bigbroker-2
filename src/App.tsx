@@ -55,6 +55,7 @@ import { AgentDigitalCard } from './components/agent/AgentDigitalCard';
 import { AgentDigitalCardModal } from './components/agent/AgentDigitalCardModal';
 import { SaasLandingPage } from './components/saas/SaasLandingPage';
 import { SaasAnalyticsDashboard } from './components/saas/SaasAnalyticsDashboard';
+import { SaasLegalPages, LegalPageType } from './components/saas/SaasLegalPages';
 import { findAgentByQuery } from './utils/vcardGenerator';
 import { isPropertyPubliclyVisible } from './utils/propertyCommercialScheme';
 import { AgentProfile } from './types';
@@ -64,8 +65,12 @@ function AppContent() {
   const { t, language } = useLanguage();
   const { settings } = useAgencySettings();
   const activeAdvisor = getActiveAdvisor(user, settings);
-  const [currentView, setCurrentView] = useState<'saas' | 'public' | 'crm' | 'stats'>(() => {
+  const [currentView, setCurrentView] = useState<'saas' | 'public' | 'crm' | 'stats' | 'terms' | 'privacy' | 'refunds'>(() => {
     if (typeof window !== 'undefined') {
+      const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      if (p === '/terms' || p === '/terminos') return 'terms';
+      if (p === '/privacy' || p === '/privacidad') return 'privacy';
+      if (p === '/refunds' || p === '/refund' || p === '/reembolsos') return 'refunds';
       const params = new URLSearchParams(window.location.search);
       // Si la URL contiene un parametro de ficha o propiedad, SIEMPRE abrir en vista publica
       if (params.get('ficha') || params.get('propiedad')) return 'public';
@@ -641,7 +646,27 @@ function AppContent() {
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex flex-col w-full transition-colors duration-200">
       {/* Main Container - Ancho completo fluido en PC y pantallas de cualquier resolución */}
       <div className="w-full min-h-screen bg-[var(--bg-main)] flex flex-col relative">
-        {currentView === 'stats' ? (
+        {currentView === 'terms' || currentView === 'privacy' || currentView === 'refunds' ? (
+          <SaasLegalPages
+            page={currentView as LegalPageType}
+            onNavigate={(targetPath) => {
+              if (typeof window !== 'undefined') {
+                window.history.pushState({}, '', targetPath);
+              }
+              if (targetPath === '/terms') setCurrentView('terms');
+              else if (targetPath === '/privacy') setCurrentView('privacy');
+              else if (targetPath === '/refunds') setCurrentView('refunds');
+              else {
+                setCurrentView('saas');
+                if (targetPath === '/pricing') {
+                  setTimeout(() => {
+                    document.getElementById('planes')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 120);
+                }
+              }
+            }}
+          />
+        ) : currentView === 'stats' ? (
           <SaasAnalyticsDashboard
             onBack={() => {
               if (typeof window !== 'undefined') {
