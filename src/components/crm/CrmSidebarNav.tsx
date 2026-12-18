@@ -31,6 +31,7 @@ import {
   Check,
   Handshake,
   Archive,
+  FileText,
 } from 'lucide-react';
 
 export type CrmTabId =

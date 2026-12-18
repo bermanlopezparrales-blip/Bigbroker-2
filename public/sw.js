@@ -1,5 +1,5 @@
 // BigBroker 2 - Modern Service Worker (Network-First HTML & Instant Cache Purge)
-const CACHE_NAME = 'bigbroker2-pwa-v6';
+const CACHE_NAME = 'bigbroker2-pwa-v7';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

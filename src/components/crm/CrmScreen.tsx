@@ -575,6 +575,39 @@ export const CrmScreen: React.FC<CrmScreenProps> = ({
     showToast(`🔄 Propiedad ${prop.ref} reasignada al asesor ${targetAgent.name}.`);
   };
 
+  const handleTogglePropertyInNews = async (prop: Property) => {
+    if (!isTitular) {
+      showToast('Solo el Asesor Maestro puede decidir qué propiedades se muestran en Novedades.');
+      return;
+    }
+    const nextVisible = !Boolean(prop.mostrarEnNovedades);
+    try {
+      const res = await fetch(`/api/properties/${encodeURIComponent(prop.id)}/toggle-news`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visible: nextVisible }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showToast(data?.error || 'No se pudo actualizar Novedades.');
+        return;
+      }
+      const updated: Property = {
+        ...prop,
+        mostrarEnNovedades: nextVisible,
+        novedadesPublicadoAt: data.novedadesPublicadoAt || undefined,
+      };
+      if (onUpdateProperty) onUpdateProperty(updated);
+      showToast(
+        nextVisible
+          ? `⭐ ${prop.ref || prop.title} ahora visible en Novedades de tu agencia.`
+          : `${prop.ref || prop.title} ocultada de Novedades.`
+      );
+    } catch {
+      showToast('Error de conexión al actualizar Novedades.');
+    }
+  };
+
   const handleTogglePropertyVisibility = (prop: Property) => {
     if (!canEditProperty(user, prop, settings)) {
       showToast('Solo puede cambiar la visibilidad de propiedades ingresadas por usted o asignadas por el Asesor Titular.');
@@ -2090,6 +2123,22 @@ export const CrmScreen: React.FC<CrmScreenProps> = ({
                               ))}
                           </select>
                         </div>
+                      )}
+
+                      {isTitular && (
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePropertyInNews(currentProperty)}
+                          className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                            currentProperty.mostrarEnNovedades
+                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+                              : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
+                          }`}
+                          title="Control exclusivo del Asesor Maestro: mostrar u ocultar esta propiedad en la sección Novedades de tu agencia"
+                        >
+                          <Bell className="w-3.5 h-3.5" />
+                          <span>{currentProperty.mostrarEnNovedades ? '✓ En Novedades' : 'Mostrar en Novedades'}</span>
+                        </button>
                       )}
 
                       {!canModifyCurrentProperty && (
@@ -4162,6 +4211,12 @@ export const CrmScreen: React.FC<CrmScreenProps> = ({
               onOpenPropertyInCrm={(propId) => {
                 setSelectedPropertyId(propId);
                 setActiveTab('captaciones');
+              }}
+              onPropertyNewsToggled={(propId, visible) => {
+                const target = safePropertiesList.find((p) => p.id === propId);
+                if (target && onUpdateProperty) {
+                  onUpdateProperty({ ...target, mostrarEnNovedades: visible });
+                }
               }}
               onNotify={(msg) => showToast(msg)}
             />

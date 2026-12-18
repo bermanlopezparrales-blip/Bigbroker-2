@@ -6,6 +6,7 @@ import { DEFAULT_AGENTS, getLocalAgencySettings, getSettingsDocId } from './agen
 import { collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, writeBatch } from 'firebase/firestore';
 import { db, cleanFirestoreData } from './firebase';
 import { convertAnyBase64InProperty } from './imageUploadService';
+import { subscribeRealtimeTopic } from './realtimeSyncClient';
 
 export function getLocalStoragePropertiesKey(): string {
   return `bbr_crm_properties_list_${getSettingsDocId()}_v3`;
@@ -625,9 +626,18 @@ export function subscribeProperties(callback: (props: Property[]) => void): () =
   callback(initial);
   propertiesListeners.push(callback);
 
-  // Sincronizar en segundo plano desde el servidor Node.js (disco SSD permanente multi-dispositivo)
-  if (typeof window !== 'undefined') {
-    fetch('/api/properties')
+  let isFetching = false;
+  let pendingRefetch = false;
+  let lastSyncFingerprint = '';
+
+  const syncPropertiesFromServer = () => {
+    if (typeof window === 'undefined') return;
+    if (isFetching) {
+      pendingRefetch = true;
+      return;
+    }
+    isFetching = true;
+    fetch(`/api/properties?_t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (data && data.success) {
@@ -639,36 +649,57 @@ export function subscribeProperties(callback: (props: Property[]) => void): () =
               .slice(0, MAX_PROPERTIES_CAPACITY)
               .map(normalizeProperty);
 
-            // Blindaje bidireccional: si en memoria local o localStorage había propiedades válidas
-            // recién creadas que aún no se sincronizaron con el servidor, conservarlas por ID y ref
             const serverIds = new Set(serverList.map((p) => String(p.id)));
             const serverRefs = new Set(serverList.map((p) => String(p.ref || '').trim()).filter(Boolean));
-            const localPropsToKeep = (cachedProperties || []).filter(
-              (lp) =>
-                Boolean(lp && lp.id) &&
-                !serverIds.has(String(lp.id)) &&
-                (!lp.ref || !serverRefs.has(String(lp.ref).trim())) &&
-                !deletedPropertyIds.has(String(lp.id)) &&
-                lp.status !== 'inactiva' &&
-                lp.status !== 'papelera'
-            );
-            const reconciledList = [...serverList, ...localPropsToKeep].slice(0, MAX_PROPERTIES_CAPACITY);
+            const localPropsToKeep = (cachedProperties || []).filter((lp) => {
+              if (!lp || !lp.id) return false;
+              if (serverIds.has(String(lp.id))) return false;
+              if (lp.ref && serverRefs.has(String(lp.ref).trim())) return false;
+              if (deletedPropertyIds.has(String(lp.id))) return false;
+              if (lp.status === 'inactiva' || lp.status === 'papelera') return false;
+              const createdMs = lp.createdAt ? new Date(lp.createdAt).getTime() : 0;
+              return createdMs > 0 && Date.now() - createdMs < 15000;
+            });
+            const reconciledList = [...localPropsToKeep, ...serverList].slice(0, MAX_PROPERTIES_CAPACITY);
 
+            const fp = `${reconciledList.length}_${reconciledList[0]?.id || ''}_${reconciledList[0]?.updatedAt || reconciledList[0]?.priceUsd || ''}_${reconciledList[reconciledList.length - 1]?.id || ''}`;
             cachedProperties = reconciledList;
             isInitialSyncDone = true;
-            try {
-              localStorage.setItem(PROPERTIES_CUSTOMIZED_KEY, 'true');
-              localStorage.setItem(getLocalStoragePropertiesKey(), JSON.stringify(reconciledList));
-              window.dispatchEvent(new CustomEvent('properties_updated', { detail: reconciledList }));
-            } catch (_) {}
-            propertiesListeners.forEach((cb) => cb(reconciledList));
+            if (fp !== lastSyncFingerprint) {
+              lastSyncFingerprint = fp;
+              try {
+                localStorage.setItem(PROPERTIES_CUSTOMIZED_KEY, 'true');
+                localStorage.setItem(getLocalStoragePropertiesKey(), JSON.stringify(reconciledList));
+                window.dispatchEvent(new CustomEvent('properties_updated', { detail: reconciledList }));
+              } catch (_) {}
+              propertiesListeners.forEach((cb) => cb(reconciledList));
+            }
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        isFetching = false;
+        if (pendingRefetch) {
+          pendingRefetch = false;
+          syncPropertiesFromServer();
+        }
+      });
+  };
+
+  syncPropertiesFromServer();
+  const unsubRealtime = subscribeRealtimeTopic('properties', syncPropertiesFromServer);
+  const pollInterval = typeof window !== 'undefined' ? setInterval(syncPropertiesFromServer, 10000) : null;
+  if (typeof window !== 'undefined') {
+    window.addEventListener('crm_auth_changed', syncPropertiesFromServer);
   }
 
   return () => {
+    unsubRealtime();
+    if (pollInterval) clearInterval(pollInterval);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('crm_auth_changed', syncPropertiesFromServer);
+    }
     propertiesListeners = propertiesListeners.filter((cb) => cb !== callback);
     if (propertiesListeners.length === 0 && sharedPropertiesUnsubscribe) {
       sharedPropertiesUnsubscribe();

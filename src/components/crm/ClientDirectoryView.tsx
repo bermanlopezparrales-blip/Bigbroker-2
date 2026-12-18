@@ -353,8 +353,8 @@ export const ClientDirectoryView: React.FC<ClientDirectoryViewProps> = ({
       // 1. Search term (nombre o teléfono o zona)
       if (searchTerm.trim()) {
         const term = searchTerm.toLowerCase();
-        const matchName = client.nombre.toLowerCase().includes(term);
-        const matchPhone = client.telefono.toLowerCase().includes(term);
+        const matchName = String(client.nombre || '').toLowerCase().includes(term);
+        const matchPhone = String(client.telefono || '').toLowerCase().includes(term);
         const matchEmail = client.email?.toLowerCase().includes(term);
         const matchProp = client.propertyTitle?.toLowerCase().includes(term);
         const matchRef = client.propertyRef?.toLowerCase().includes(term);
@@ -1265,7 +1265,7 @@ export const ClientDirectoryView: React.FC<ClientDirectoryViewProps> = ({
             const divisionBadge = getDivisionBadge(client);
             const buyerBadge = getBuyerSubclassBadge(client);
             const statusBadge = getStatusBadge(client.estadoSeguimiento);
-            const cleanPhone = client.telefono.replace(/[^0-9]/g, '');
+            const cleanPhone = String(client.telefono || '').replace(/[^0-9]/g, '');
             const isBuyer = client.categoria === 'CLIENTE_COMPRADOR';
             const linkedPortfolio = getMergedClientProperties(client, propertiesList);
             const isSinCasa = isBuyer && linkedPortfolio.filter((p) => p.tipoRelacion !== 'DESCARTADA').length === 0 && (client.subclasificacionComprador === 'SIN_PROPIEDAD' || (!client.subclasificacionComprador && !client.propertyId));
@@ -1360,11 +1360,11 @@ export const ClientDirectoryView: React.FC<ClientDirectoryViewProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-[#D4AF37] font-bold text-xs shrink-0">
-                          {client.nombre.charAt(0)}
+                          {(String(client.nombre || '?').trim().charAt(0) || '?').toUpperCase()}
                         </div>
                         <div className="min-w-0">
                           <h4 className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
-                            <span>{client.nombre}</span>
+                            <span>{client.nombre || 'Contacto sin nombre'}</span>
                             {isSinCasa && (
                               <span className="text-[8px] bg-amber-500/20 text-amber-400 border border-amber-500/30 px-1.5 py-0.2 rounded font-mono">
                                 Sin Casa
@@ -1811,7 +1811,7 @@ export const ClientDirectoryView: React.FC<ClientDirectoryViewProps> = ({
             const divisionBadge = getDivisionBadge(client);
             const buyerBadge = getBuyerSubclassBadge(client);
             const statusBadge = getStatusBadge(client.estadoSeguimiento);
-            const cleanPhone = client.telefono.replace(/[^0-9]/g, '');
+            const cleanPhone = String(client.telefono || '').replace(/[^0-9]/g, '');
             const isBuyer = client.categoria === 'CLIENTE_COMPRADOR';
             const isSinCasa = isBuyer && (client.subclasificacionComprador === 'SIN_PROPIEDAD' || (!client.subclasificacionComprador && !client.propertyId));
 

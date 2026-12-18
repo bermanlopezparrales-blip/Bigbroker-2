@@ -279,10 +279,23 @@ export const buildSyntheticConvForClient = (client: ClientRecord, advisorName: s
     });
   }
 
+  const isSyntheticNote = (txt: string) => {
+    const low = String(txt || '').toLowerCase().trim();
+    return (
+      !low ||
+      low.includes('enriquecimiento automático de requerimientos') ||
+      low.includes('enriquecimiento automatico de requerimientos') ||
+      low.includes('contacto sincronizado automáticamente desde hubspot') ||
+      low.includes('contacto sincronizado automaticamente desde hubspot') ||
+      low.includes('calificado automáticamente por requerimientos') ||
+      low.startsWith('tipo: casa / lote | zona:')
+    );
+  };
+
   // 3. Mensaje de contexto capturado en último movimiento de embudo
   if (client.ultimoMovimientoEmbudo?.mensajeContexto) {
     const ctx = String(client.ultimoMovimientoEmbudo.mensajeContexto).trim();
-    if (ctx) {
+    if (ctx && !isSyntheticNote(ctx)) {
       const isAdv = ctx.toLowerCase().startsWith('asesor:');
       const cleanCtx = isAdv ? ctx.slice(7).trim() : ctx;
       const umTs = client.ultimoMovimientoEmbudo.fechaHora || client.ultimoMovimientoEmbudo.fecha;
@@ -291,7 +304,7 @@ export const buildSyntheticConvForClient = (client: ClientRecord, advisorName: s
   }
 
   // 4. Notas del expediente si no hubo mensajes de chat previos
-  if (messages.length === 0 && client.notas && client.notas.trim()) {
+  if (messages.length === 0 && client.notas && client.notas.trim() && !isSyntheticNote(client.notas)) {
     const rawNotes = client.notas.trim();
     if (rawNotes.includes('Cliente:') || rawNotes.includes('Asesor:')) {
       for (const line of rawNotes.split('\n')) {
@@ -420,6 +433,27 @@ export const CrmWhatsAppInboxSubmodule: React.FC<CrmWhatsAppInboxSubmoduleProps>
   const [isSending, setIsSending] = useState(false);
   const [globalBotMode, setGlobalBotMode] = useState<'SILENT_LISTENER' | 'AUTO_REPLY'>('SILENT_LISTENER');
   const [isUpdatingBotMode, setIsUpdatingBotMode] = useState(false);
+  const [baileysLiveStatus, setBaileysLiveStatus] = useState<string>('CHECKING');
+
+  useEffect(() => {
+    let active = true;
+    const checkStatus = () => {
+      fetch('/api/whatsapp/engine/status')
+        .then((r) => r.json())
+        .then((d) => {
+          if (active && d?.status) setBaileysLiveStatus(String(d.status).toUpperCase());
+        })
+        .catch(() => {
+          if (active) setBaileysLiveStatus('DISCONNECTED');
+        });
+    };
+    checkStatus();
+    const t = setInterval(checkStatus, 15000);
+    return () => {
+      active = false;
+      clearInterval(t);
+    };
+  }, [isQrModalOpen]);
 
   // Edición manual rápida en ficha lateral (Nombre, Asesor Responsable, Cédula, Presupuesto, Zona, Notas)
   const [isInlineEditingContact, setIsInlineEditingContact] = useState(false);
@@ -1613,12 +1647,38 @@ export const CrmWhatsAppInboxSubmodule: React.FC<CrmWhatsAppInboxSubmoduleProps>
               <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-tight">
                 Bandeja de WhatsApp en 3 Columnas
               </h2>
-              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-[#00FF88] text-[9px] font-mono font-bold border border-emerald-500/30">
-                EN VIVO
-              </span>
+              {baileysLiveStatus === 'CONNECTED' ? (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-[#00FF88] text-[9px] font-mono font-bold border border-emerald-500/30">
+                  EN VIVO
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsQrModalOpen(true)}
+                  className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[9px] font-mono font-bold border border-rose-500/40 animate-pulse cursor-pointer hover:bg-rose-500/30"
+                  title="Haz clic para escanear el código QR y reactivar la captura automática de WhatsApp"
+                >
+                  SIN VINCULAR • ESCANEAR QR
+                </button>
+              )}
             </div>
             <p className="text-[11px] text-[var(--text-secondary)]">
-              Línea conectada: <strong className="text-[var(--text-primary)]">+{agencyWhatsappNumber}</strong> · Sesión Baileys activa
+              {baileysLiveStatus === 'CONNECTED' ? (
+                <>
+                  Línea conectada: <strong className="text-[var(--text-primary)]">+{agencyWhatsappNumber}</strong> · Sesión Baileys activa
+                </>
+              ) : (
+                <>
+                  Línea: <strong className="text-[var(--text-primary)]">+{agencyWhatsappNumber}</strong> ·{' '}
+                  <button
+                    type="button"
+                    onClick={() => setIsQrModalOpen(true)}
+                    className="text-amber-400 font-semibold underline cursor-pointer"
+                  >
+                    WhatsApp desconectado — Escanear Código QR para capturar mensajes en vivo
+                  </button>
+                </>
+              )}
             </p>
           </div>
         </div>

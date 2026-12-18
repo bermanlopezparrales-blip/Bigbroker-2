@@ -17,6 +17,7 @@ import { deleteCascadeMetaLeadForClient } from './metaLeadsService';
 import { linkClientToProperty } from './propertiesService';
 import { getSettingsDocId, getActiveInstancePort } from './agencySettingsService';
 import { getStoredCrmSession } from '../utils/crmPermissions';
+import { subscribeRealtimeTopic } from './realtimeSyncClient';
 import recoveredRealClientsData from '../data/recoveredRealClients.json';
 import { DEMO_BIGBROKER_CLIENTS } from '../data/demoBigBrokerSeed';
 
@@ -857,7 +858,7 @@ export function subscribeClients(callback: (clients: ClientRecord[]) => void): (
   let lastClientsSyncFingerprint = '';
   const syncClientsFromServer = () => {
     if (typeof window === 'undefined') return;
-    fetch('/api/clients')
+    fetch(`/api/clients?_t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (data && data.blocked) {
@@ -976,13 +977,15 @@ export function subscribeClients(callback: (clients: ClientRecord[]) => void): (
   };
 
   syncClientsFromServer();
-  const pollInterval = setInterval(syncClientsFromServer, 4000);
+  const unsubRealtimeClients = subscribeRealtimeTopic('clients', syncClientsFromServer);
+  const pollInterval = setInterval(syncClientsFromServer, 8000);
   if (typeof window !== 'undefined') {
     window.addEventListener('focus', syncClientsFromServer);
     window.addEventListener('crm_auth_changed', handleAuthChange);
   }
 
   return () => {
+    unsubRealtimeClients();
     clearInterval(pollInterval);
     if (typeof window !== 'undefined') {
       window.removeEventListener('focus', syncClientsFromServer);

@@ -23,6 +23,7 @@ import {
 } from "./src/services/hubspotIntegrationServer";
 import { registerGoogleDriveOAuthRoutes } from "./src/services/googleDriveServerOAuth";
 import { registerCrmWallRoutes, recordPropertyCreatedNews } from "./src/services/crmWallServer";
+import { registerRealtimeSyncRoutes, broadcastRealtimeEvent } from "./src/services/crmRealtimeServer";
 import { registerSaasBillingRoutes } from "./server/saasBilling";
 import {
   ensureAdvisorAccounts as crmEnsureAccounts,
@@ -242,6 +243,8 @@ if (isExclusivelyBermanInstance(INSTANCE_KEY, PORT)) {
 }
 
 app.use(express.json({ limit: "50mb" }));
+// Anti-caché global para /api/* y canal SSE en tiempo real para sincronización instantánea entre PC y PWAs
+registerRealtimeSyncRoutes(app);
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 /**
@@ -1086,11 +1089,19 @@ app.delete("/api/cloud/files/:filename", async (req, res) => {
 // Rutas OAuth 2.0 permanentes de Google Drive por instancia (sin popups, sin Firebase Auth)
 registerGoogleDriveOAuthRoutes(app);
 
-// Muro de Comunicación entre Asesores (6 canales) & Sección de Novedades
+// Muro de Comunicación entre Asesores (Interno + Red Internacional Multi-VM) & Novedades Privadas
 registerCrmWallRoutes(app, {
   getSettings: () => cachedAgencySettings,
   getProperties: () => cachedPropertiesList,
+  persistProperties: () => {
+    atomicWriteJsonSync(
+      PROPERTIES_FILE,
+      { properties: cachedPropertiesList, initialized: true, updatedAt: new Date().toISOString() }
+    );
+  },
   isPinAuthorized: (req) => isPinAuthorized(req),
+  instanceKey: INSTANCE_KEY,
+  port: PORT,
 });
 
 // Rutas de Facturación SaaS Multi-Tenant BigBroker 2 (CR: SINPE/Onvo/Tilopay | INTL: Lemon Squeezy/Paddle)
@@ -1978,6 +1989,12 @@ function atomicWriteJsonSync(filePath: string, data: any, maxBackups = Number(pr
     fs.writeFileSync(tmpPath, serialized, "utf8");
     // 3. Renombrado atómico (indestructible)
     fs.renameSync(tmpPath, filePath);
+    // 4. Notificación instantánea en tiempo real (SSE) a todas las PWAs/navegadores conectados
+    if (filePath.includes("cached_properties") || filePath.includes("cached_inactive_properties")) {
+      broadcastRealtimeEvent("properties");
+    } else if (filePath.includes("cached_clients")) {
+      broadcastRealtimeEvent("clients");
+    }
   } catch (err) {
     console.error(`[AtomicWrite] Error crítico escribiendo ${filePath}:`, err);
     throw err;
@@ -14741,16 +14758,30 @@ function hydrateConversationsFromClientsList() {
   let addedCount = 0;
   let updatedCount = 0;
 
+  const isSyntheticSystemText = (txt: string): boolean => {
+    const low = String(txt || '').toLowerCase().trim();
+    if (!low) return true;
+    return (
+      low.includes('enriquecimiento automático de requerimientos') ||
+      low.includes('enriquecimiento automatico de requerimientos') ||
+      low.includes('contacto sincronizado automáticamente desde hubspot') ||
+      low.includes('contacto sincronizado automaticamente desde hubspot') ||
+      low.includes('calificado automáticamente por requerimientos') ||
+      low.includes('calificado automaticamente por requerimientos') ||
+      low.startsWith('tipo: casa / lote | zona:')
+    );
+  };
+
   for (const client of cachedClientsList) {
     if (!client || (client.id && deletedClientIds.has(String(client.id)))) continue;
     const rawTel = String(client.telefono || '').replace(/\D/g, '');
-    if (!rawTel && !client.id) continue;
+    if (rawTel.length < 8) continue;
 
-    let canonicalPhone = rawTel.length > 8 ? rawTel : (rawTel.length === 8 ? `506${rawTel}` : rawTel);
+    let canonicalPhone = rawTel.length > 8 ? rawTel : `506${rawTel}`;
     if (canonicalPhone.length === 12 && canonicalPhone.startsWith('506') && canonicalPhone.endsWith('0')) {
       canonicalPhone = canonicalPhone.slice(0, 11);
     }
-    const convId = canonicalPhone ? `wa-live-${canonicalPhone}` : `conv_cli_${client.id}`;
+    const convId = `wa-live-${canonicalPhone}`;
     if (isConvDeleted(convId, canonicalPhone)) continue;
 
     const existingConv = findExistingWaConversation(canonicalPhone || rawTel || client.id, convId);
@@ -14761,7 +14792,7 @@ function hydrateConversationsFromClientsList() {
 
     const addMsg = (remitente: "CLIENTE" | "ASESOR", texto: string, rawTs?: any) => {
       const t = String(texto || '').trim();
-      if (!t || isInternalSystemAlert(t)) return;
+      if (!t || isInternalSystemAlert(t) || isSyntheticSystemText(t)) return;
       const sig = `${remitente}_${t.slice(0, 50)}`;
       if (seenTexts.has(sig)) return;
       seenTexts.add(sig);
@@ -20977,8 +21008,17 @@ export function retroactivelyEnrichExistingLeads(): { updatedConvs: number; upda
       const isTargetLead = (cl.nombre && (cl.nombre.toLowerCase().includes('fiorela') || cl.nombre.toLowerCase().includes('natalie') || cl.nombre.toLowerCase().includes('fred'))) ||
         cPhone.includes('87242725') || cPhone.includes('71561439');
 
-      // Si era asesor pero en los mensajes del cliente NUNCA hubo frases de asesor, o si es Fiorela / Natalie
-      if (cl.categoria === 'ASESOR_INMOBILIARIO' || cl.esAsesorExterno) {
+      const isProtectedBroker = Boolean(
+        cl.clasificacionManual ||
+        cl.divisionCrm === 'CORREDOR_COMPARTE_PROPIEDAD' ||
+        cl.divisionCrm === 'CORREDOR_BUSCA_PROPIEDAD' ||
+        cl.colegajeDirection ||
+        (Array.isArray(cl.propiedadesCompartidas) && cl.propiedadesCompartidas.length > 0) ||
+        (cl.nombre && /geilyn|geilin|jenny navarro|gustavo romero|roberto l[oó]pez|olga martha|terravia|inmobiliaria|bienes ra[ií]ces/i.test(cl.nombre))
+      );
+      if (isProtectedBroker && !isTargetLead) continue;
+
+      if (isTargetLead && (cl.categoria === 'ASESOR_INMOBILIARIO' || cl.esAsesorExterno)) {
         let hasRealBrokerMsg = false;
         const convMatch = Array.from(capturedLiveConversations.values()).find(cv => {
           const cvP = String(cv.clientTelefono || '').replace(/\D/g, '');

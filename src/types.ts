@@ -205,6 +205,9 @@ export interface Property {
   asesorEmail?: string;
   createdByAdvisorId?: string;
   createdByEmail?: string;
+  mostrarEnNovedades?: boolean;
+  novedadesPublicadoAt?: string;
+  novedadesPublicadoPor?: string;
   asesorRol?: string;
   asesorFotoUrl?: string;
   advisorId?: string;
@@ -1546,7 +1549,9 @@ export interface WhatsAppCapturedConversation {
   estadoCrm: 'CAPTURADO' | 'SINCRONIZADO' | 'EN_SEGUIMIENTO' | 'DESCARTADO' | 'TRANSFERIDO_A_ASESOR' | 'CERRADO_GANADO';
 }
 
-// ----- Muro de Comunicación entre Asesores & Sección de Novedades -----
+// ----- Muro de Comunicación entre Asesores & Red Internacional Multi-VM -----
+export type WallScope = 'INTERNO' | 'RED_AGENCIAS';
+
 export type WallChannelId =
   | 'GENERAL'
   | 'RESIDENCIAL'
@@ -1577,6 +1582,11 @@ export interface WallPropertyAttachment {
   imageUrl?: string;
   advisorName?: string;
   advisorId?: string;
+  originInstanceKey?: string;
+  originAgencyName?: string;
+  originDomain?: string;
+  publicShareUrl?: string;
+  countryCode?: string;
 }
 
 export interface WallComment {
@@ -1587,6 +1597,9 @@ export interface WallComment {
   authorPhone?: string;
   authorPhotoUrl?: string;
   authorRole?: CrmUserRole;
+  originInstanceKey?: string;
+  originAgencyName?: string;
+  countryCode?: string;
   content: string;
   attachedProperty?: WallPropertyAttachment;
   externalLink?: string;
@@ -1595,10 +1608,17 @@ export interface WallComment {
 
 export interface WallPost {
   id: string;
+  scope?: WallScope;
   channel: WallChannelId;
   postType: WallPostType;
   status: WallPostStatus;
   pinned?: boolean;
+  countryCode?: string;
+  countryName?: string;
+  originInstanceKey?: string;
+  originAgencyName?: string;
+  originDomain?: string;
+  originPort?: number;
   title?: string;
   content: string;
   zone?: string;
