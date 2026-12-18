@@ -50,7 +50,10 @@ import {
   resetAnalyticsData,
 } from '../../services/analytics';
 import { fetchTrackingAnalytics } from '../../services/propertyTrackingService';
+import { fetchSiteAnalyticsInsights } from '../../services/siteTelemetryClient';
 import { PropertySmartShareModal } from './PropertySmartShareModal';
+import { SiteGeoHeatmapPanel } from './SiteGeoHeatmapPanel';
+import { BlogAnalyticsPanel } from './BlogAnalyticsPanel';
 
 type AudienceFilter = 'todos' | 'publico' | 'captaciones';
 
@@ -66,9 +69,10 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ clients 
   const [isSimulating, setIsSimulating] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-  // Telemetría en vivo del servidor (/api/tracking/analytics)
+  // Telemetría en vivo del servidor (/api/tracking/analytics + /api/analytics/insights)
   const [telemetryRanking, setTelemetryRanking] = useState<any[]>([]);
   const [telemetryKpis, setTelemetryKpis] = useState<any>(null);
+  const [siteInsights, setSiteInsights] = useState<any>(null);
   const [isLoadingTelemetry, setIsLoadingTelemetry] = useState(false);
 
   // Modales de acción rápida
@@ -83,7 +87,10 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ clients 
   const loadTelemetry = async () => {
     setIsLoadingTelemetry(true);
     try {
-      const res = await fetchTrackingAnalytics();
+      const [res, insights] = await Promise.all([
+        fetchTrackingAnalytics(),
+        fetchSiteAnalyticsInsights(),
+      ]);
       if (res) {
         if (Array.isArray(res.rankingProperties)) {
           setTelemetryRanking(res.rankingProperties);
@@ -91,6 +98,9 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ clients 
         if (res.kpis) {
           setTelemetryKpis(res.kpis);
         }
+      }
+      if (insights) {
+        setSiteInsights(insights);
       }
     } catch (e) {
       console.warn('Error loading telemetry for AnalyticsDashboard:', e);
@@ -376,6 +386,20 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ clients 
 
   return (
     <div className="space-y-6">
+      {/* Segmentación Geográfica (País/Ciudad), Áreas Visitadas y Mapa de Calor Interactivo */}
+      <SiteGeoHeatmapPanel
+        insights={siteInsights}
+        loading={isLoadingTelemetry}
+        onRefresh={loadTelemetry}
+      />
+
+      {/* Analítica y Gráficos de Eficiencia del Blog SEO */}
+      <BlogAnalyticsPanel
+        blogData={siteInsights?.blog || null}
+        loading={isLoadingTelemetry}
+        onRefresh={loadTelemetry}
+      />
+
       {/* Top Header con Indicador en Vivo y Acciones */}
       <div className="bg-[#0A0A0A] rounded-2xl p-5 border border-white/10 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

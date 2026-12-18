@@ -10,6 +10,7 @@ import {
 import { db, cleanFirestoreData } from './firebase';
 import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { getSettingsDocId } from './agencySettingsService';
+import { startPublicSiteTelemetry } from './siteTelemetryClient';
 
 const STORAGE_KEY_SUMMARY = 'bm_analytics_summary_v2';
 const STORAGE_KEY_EVENTS = 'bm_analytics_events_v2';
@@ -827,8 +828,12 @@ export function initAnalyticsTracking() {
 
   window.addEventListener('scroll', handleScroll, { passive: true });
 
+  // Iniciar telemetría avanzada en servidor (país/ciudad, todas las áreas, mapa de calor y scroll)
+  const stopServerTelemetry = startPublicSiteTelemetry();
+
   return () => {
     clearInterval(interval);
     window.removeEventListener('scroll', handleScroll);
+    stopServerTelemetry();
   };
 }

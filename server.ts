@@ -24,6 +24,7 @@ import {
 import { registerGoogleDriveOAuthRoutes } from "./src/services/googleDriveServerOAuth";
 import { registerCrmWallRoutes, recordPropertyCreatedNews } from "./src/services/crmWallServer";
 import { registerRealtimeSyncRoutes, broadcastRealtimeEvent } from "./src/services/crmRealtimeServer";
+import { registerSiteAnalyticsRoutes } from "./src/services/siteAnalyticsServer";
 import { registerSaasBillingRoutes } from "./server/saasBilling";
 import {
   loadBlogPostsFromDisk,
@@ -1125,6 +1126,14 @@ registerSaasBillingRoutes(app, {
 // ══════════════════════════════════════════════════════════════════════════════
 const BLOG_POSTS_FILE = "cached_blog_posts.json";
 let cachedBlogPostsList: ServerBlogPost[] = loadBlogPostsFromDisk(BLOG_POSTS_FILE, false);
+
+// Analítica Avanzada por Instancia: Geolocalización (País/Ciudad), Áreas, Mapa de Calor y Blog
+registerSiteAnalyticsRoutes(app, {
+  getBlogPosts: () => cachedBlogPostsList,
+  getSettings: () => cachedAgencySettings,
+  resolveActor: (req, settings) => crmResolveActor(req, settings),
+  isPinAuthorized: (req) => isPinAuthorized(req),
+});
 
 // Listar artículos del blog (público: solo PUBLISHED; CRM con ?includeDrafts=1: todos)
 app.get("/api/blog/posts", (req, res) => {

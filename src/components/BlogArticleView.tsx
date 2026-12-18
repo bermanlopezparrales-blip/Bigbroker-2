@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   Clock,
@@ -15,6 +15,7 @@ import {
 import { BlogPost, Property } from '../types';
 import { useAgencySettings } from '../context/AgencySettingsContext';
 import { useLanguage } from '../context/LanguageContext';
+import { sendBlogTelemetry, BlogClickType } from '../services/siteTelemetryClient';
 
 interface BlogArticleViewProps {
   post: BlogPost;
@@ -37,6 +38,96 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   const { language } = useLanguage();
   const isEn = language === 'en';
   const [copied, setCopied] = useState(false);
+  const articleRef = useRef<HTMLElement | null>(null);
+
+  // Telemetría granular por artículo: visitantes únicos, tiempo real de lectura, profundidad de scroll y clics
+  useEffect(() => {
+    if (!post?.id && !post?.slug) return;
+    let activeSecs = 0;
+    let maxScrollPct = 0;
+    let lastReportedScroll = 0;
+
+    // 1. Registrar vista + visitante único al abrir el artículo
+    sendBlogTelemetry({
+      postId: post.id,
+      slug: post.slug,
+      title: post.title,
+      isNewView: true,
+      immediate: true,
+    });
+
+    const calcScrollPct = () => {
+      const el = articleRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const total = Math.max(1, el.scrollHeight - window.innerHeight * 0.65);
+        const passed = Math.max(0, -rect.top + window.innerHeight * 0.35);
+        return Math.min(100, Math.max(0, Math.round((passed / total) * 100)));
+      }
+      const docTotal = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return Math.min(100, Math.max(0, Math.round((window.scrollY / docTotal) * 100)));
+    };
+
+    const onScroll = () => {
+      const pct = calcScrollPct();
+      if (pct > maxScrollPct) maxScrollPct = pct;
+    };
+
+    const flushProgress = (useBeacon = false) => {
+      if (activeSecs >= 2 || maxScrollPct > lastReportedScroll) {
+        const secsToSend = activeSecs;
+        const scrollToSend = maxScrollPct;
+        activeSecs = 0;
+        if (scrollToSend > lastReportedScroll) lastReportedScroll = scrollToSend;
+        sendBlogTelemetry({
+          postId: post.id,
+          slug: post.slug,
+          title: post.title,
+          readingSecondsDelta: secsToSend,
+          maxScrollPct: scrollToSend,
+          useBeacon,
+        });
+      }
+    };
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        activeSecs += 2;
+        const pct = calcScrollPct();
+        if (pct > maxScrollPct) maxScrollPct = pct;
+        if (activeSecs >= 8 || maxScrollPct >= lastReportedScroll + 20) {
+          flushProgress(false);
+        }
+      }
+    }, 2000);
+
+    const onHide = () => flushProgress(true);
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushProgress(true);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVisibility);
+      flushProgress(true);
+    };
+  }, [post.id, post.slug, post.title]);
+
+  const trackArticleClick = (clickType: BlogClickType) => {
+    sendBlogTelemetry({
+      postId: post.id,
+      slug: post.slug,
+      title: post.title,
+      clicksDelta: 1,
+      clickType,
+    });
+  };
 
   const isBermanBrand =
     (typeof window !== 'undefined' && /bermanbienesraices|brokerflow-ber-3/i.test(window.location.hostname)) ||
@@ -53,6 +144,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   const otherPosts = allPosts.filter((p) => p.id !== post.id && p.status === 'PUBLISHED').slice(0, 3);
 
   const handleCopy = () => {
+    trackArticleClick('share');
     navigator.clipboard?.writeText(shareUrl).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -98,6 +190,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               href={waShareUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackArticleClick('share')}
               className="px-3 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-600/30 transition"
             >
               <MessageCircle className="w-3.5 h-3.5" />
@@ -108,7 +201,19 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       </div>
 
       {/* Article Container */}
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+      <article
+        ref={articleRef}
+        onClick={(e) => {
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('a, button')) {
+            // Clics en enlaces internos del cuerpo del artículo
+            if (target.closest('.blog-article-content')) {
+              trackArticleClick('other');
+            }
+          }
+        }}
+        className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 space-y-8"
+      >
         {/* Header */}
         <header className="space-y-4">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
@@ -194,6 +299,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               href={waConsultUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackArticleClick('whatsapp')}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-contrast)] text-xs font-bold hover:opacity-90 transition"
             >
               <MessageCircle className="w-4 h-4" />
@@ -221,6 +327,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackArticleClick('cta')}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition"
               >
                 <MessageCircle className="w-4 h-4" />
@@ -241,7 +348,10 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 <button
                   key={prop.id}
                   type="button"
-                  onClick={() => onSelectProperty(prop)}
+                  onClick={() => {
+                    trackArticleClick('property');
+                    onSelectProperty(prop);
+                  }}
                   className="text-left rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)] transition cursor-pointer group"
                 >
                   <div className="h-36 overflow-hidden bg-slate-900">
@@ -282,6 +392,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   key={other.id}
                   type="button"
                   onClick={() => {
+                    trackArticleClick('related_post');
                     onSelectPost(other);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
