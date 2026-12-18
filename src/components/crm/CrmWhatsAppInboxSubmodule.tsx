@@ -279,67 +279,49 @@ export const buildSyntheticConvForClient = (client: ClientRecord, advisorName: s
     });
   }
 
-  const isSyntheticNote = (txt: string) => {
+  const isSyntheticNote = (txt: string, msgId?: string) => {
+    const id = String(msgId || '').trim();
+    if (id.startsWith('cli_msg_') || id.startsWith('syn_') || id.startsWith('msg_syn_')) return true;
     const low = String(txt || '').toLowerCase().trim();
+    if (!low) return true;
+    if (/^tipo:\s*[^|\n]+\|\s*zona:/i.test(String(txt || '').trim())) return true;
     return (
-      !low ||
       low.includes('enriquecimiento automático de requerimientos') ||
       low.includes('enriquecimiento automatico de requerimientos') ||
       low.includes('contacto sincronizado automáticamente desde hubspot') ||
       low.includes('contacto sincronizado automaticamente desde hubspot') ||
       low.includes('calificado automáticamente por requerimientos') ||
-      low.startsWith('tipo: casa / lote | zona:')
+      low.includes('calificado automaticamente por requerimientos') ||
+      low.includes('calificado automaticamente al ingresar') ||
+      low.includes('calificado automáticamente al ingresar') ||
+      low.startsWith('prospecto registrado desde ') ||
+      low.startsWith('📋 [perfil y requerimientos detectados]') ||
+      low.startsWith('📊 [embudo actualizado]')
     );
   };
 
-  // 3. Mensaje de contexto capturado en último movimiento de embudo
-  if (client.ultimoMovimientoEmbudo?.mensajeContexto) {
-    const ctx = String(client.ultimoMovimientoEmbudo.mensajeContexto).trim();
-    if (ctx && !isSyntheticNote(ctx)) {
-      const isAdv = ctx.toLowerCase().startsWith('asesor:');
-      const cleanCtx = isAdv ? ctx.slice(7).trim() : ctx;
-      const umTs = client.ultimoMovimientoEmbudo.fechaHora || client.ultimoMovimientoEmbudo.fecha;
-      addMsg(isAdv ? 'ASESOR' : 'CLIENTE', cleanCtx, umTs);
+  // Filtrar mensajes sintéticos que pudieran venir de historial antiguo
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (isSyntheticNote(messages[i].texto, messages[i].id)) {
+      messages.splice(i, 1);
     }
   }
 
-  // 4. Notas del expediente si no hubo mensajes de chat previos
-  if (messages.length === 0 && client.notas && client.notas.trim() && !isSyntheticNote(client.notas)) {
-    const rawNotes = client.notas.trim();
-    if (rawNotes.includes('Cliente:') || rawNotes.includes('Asesor:')) {
-      for (const line of rawNotes.split('\n')) {
-        const l = line.trim();
-        if (l.toLowerCase().startsWith('cliente:')) {
-          addMsg('CLIENTE', l.slice(8).trim(), contextDate);
-        } else if (l.toLowerCase().startsWith('asesor:')) {
-          addMsg('ASESOR', l.slice(7).trim(), contextDate);
-        }
-      }
-    } else {
-      addMsg('CLIENTE', rawNotes, contextDate);
-    }
-  }
-
-  // 5. Si aún no hay mensajes, generar un registro limpio de contacto inicial
-  if (messages.length === 0) {
-    const reason = propInterest
-      ? `Consulta sobre propiedad: ${propInterest}`
-      : `Prospecto registrado desde ${client.canalOrigen || 'WhatsApp'}${client.zonaDeseada ? ` para zona ${client.zonaDeseada}` : ''}`;
-    addMsg('CLIENTE', reason, contextDate);
-  }
+  // NUNCA convertir client.notas, ultimoMovimientoEmbudo ni textos de sistema en mensajes falsos de WhatsApp.
+  // Si el contacto aún no tiene mensajes reales de WhatsApp, messages queda vacío ([]).
 
   // Ordenar cronológicamente
   messages.sort((a, b) => new Date(a.timestamp || 0).getTime() - new Date(b.timestamp || 0).getTime());
 
   const lastMsg = messages[messages.length - 1];
-  const lastTs = lastMsg?.timestamp || client.ultimoMovimientoEmbudo?.fechaHora || client.fechaActualizacion || client.fechaCreacion || contextDate;
+  const lastTs = lastMsg?.timestamp || client.ultimoContacto || client.fechaActualizacion || client.fechaCreacion || contextDate;
   const lastDt = new Date(lastTs);
   const lastValid = !isNaN(lastDt.getTime());
   const finalHora = lastValid ? timeFormatterCR.format(lastDt) : '';
   const finalDiaMes = lastValid ? dateFormatterCR.format(lastDt) : '';
   const finalLegible = lastValid ? `${finalDiaMes}, ${finalHora}` : '';
 
-  const primarySummary = lastMsg?.texto || client.ultimoMovimientoEmbudo?.mensajeContexto || client.notas || (propInterest ? `Interés en ${propInterest}` : 'Prospecto en embudo');
+  const primarySummary = lastMsg?.texto || 'Sin mensajes de WhatsApp registrados aún';
 
   return {
     id: newConvId,
@@ -920,13 +902,68 @@ export const CrmWhatsAppInboxSubmodule: React.FC<CrmWhatsAppInboxSubmoduleProps>
     const seenIds = new Set<string>();
     const seenClientIds = new Set<string>();
 
-    // 1. Agregar conversaciones capturadas reales (servidor / Baileys / local)
+    const isSyntheticMsg = (m: any): boolean => {
+      if (!m) return true;
+      const id = String(m.id || '').trim();
+      if (id.startsWith('cli_msg_') || id.startsWith('syn_') || id.startsWith('msg_syn_')) return true;
+      const txt = String(m.texto || m.contenido || '').trim();
+      const low = txt.toLowerCase();
+      if (!low) return true;
+      if (/^tipo:\s*[^|\n]+\|\s*zona:/i.test(txt)) return true;
+      return (
+        low.includes('enriquecimiento automático de requerimientos') ||
+        low.includes('enriquecimiento automatico de requerimientos') ||
+        low.includes('contacto sincronizado automáticamente desde hubspot') ||
+        low.includes('contacto sincronizado automaticamente desde hubspot') ||
+        low.includes('calificado automáticamente por requerimientos') ||
+        low.includes('calificado automaticamente por requerimientos') ||
+        low.includes('calificado automaticamente al ingresar') ||
+        low.includes('calificado automáticamente al ingresar') ||
+        low.startsWith('prospecto registrado desde ') ||
+        low.startsWith('📋 [perfil y requerimientos detectados]') ||
+        low.startsWith('📊 [embudo actualizado]')
+      );
+    };
+
+    // 1. Agregar conversaciones capturadas reales (servidor / Baileys / local) — purgando mensajes sintéticos
     (conversations || []).forEach((c) => {
       if (!c || !c.id) return;
       if (isConversationDeleted(c.id, c.clientTelefono)) return;
 
       const matchedClient = findClientForConvFast(c);
-      let enriched = { ...c };
+      const cleanRealMsgs = (Array.isArray(c.mensajes) ? c.mensajes : []).filter((m) => !isSyntheticMsg(m));
+
+      // Fusionar historial real guardado en el expediente del cliente asociado (para continuidad de seguimiento)
+      if (matchedClient && Array.isArray(matchedClient.historialConversaciones) && matchedClient.historialConversaciones.length > 0) {
+        const seenKeys = new Set(cleanRealMsgs.map((m) => m.id || `${m.remitente}_${String(m.texto || '').trim().slice(0, 80)}`));
+        for (const h of matchedClient.historialConversaciones) {
+          if (!h || isSyntheticMsg(h)) continue;
+          const rem: 'CLIENTE' | 'ASESOR' = h.direccion === 'SALIENTE' || h.remitente === 'ASESOR' ? 'ASESOR' : 'CLIENTE';
+          const txt = String(h.contenido || h.texto || '').trim();
+          const k = h.id || `${rem}_${txt.slice(0, 80)}`;
+          if (!seenKeys.has(k)) {
+            cleanRealMsgs.push({
+              id: h.id || `hist_${matchedClient.id}_${cleanRealMsgs.length}`,
+              remitente: rem,
+              texto: txt,
+              timestamp: h.timestamp || new Date().toISOString(),
+              estado: rem === 'ASESOR' ? 'ENTREGADO' : 'LEIDO',
+            });
+            seenKeys.add(k);
+          }
+        }
+        cleanRealMsgs.sort((a, b) => new Date(a.timestamp || 0).getTime() - new Date(b.timestamp || 0).getTime());
+      }
+
+      // Si era una conversación fantasma sin ningún mensaje real de WhatsApp, omitirla aquí
+      if (cleanRealMsgs.length === 0) return;
+
+      const lastReal = cleanRealMsgs[cleanRealMsgs.length - 1];
+      let enriched: WhatsAppCapturedConversation = {
+        ...c,
+        mensajes: cleanRealMsgs,
+        ...(lastReal?.timestamp ? { ultimaActualizacion: lastReal.timestamp } : {}),
+      };
       if (matchedClient) {
         const cPhone8 = cleanPhoneKey(c.clientTelefono).slice(-8);
         const cliPhone8 = cleanPhoneKey(matchedClient.telefono).slice(-8);
@@ -2088,7 +2125,21 @@ export const CrmWhatsAppInboxSubmodule: React.FC<CrmWhatsAppInboxSubmoduleProps>
                 onScroll={handleChatContainerScroll}
                 className="p-4 overflow-y-auto flex-1 space-y-3 bg-[var(--bg-main)] min-h-[420px] max-h-[520px] relative overscroll-contain"
               >
-                {(selectedConv.mensajes || []).map((m) => {
+                {(selectedConv.mensajes || []).length === 0 ? (
+                  <div className="h-full min-h-[340px] flex flex-col items-center justify-center text-center px-6 py-10 space-y-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)]">
+                      <MessageCircle className="w-6 h-6 opacity-70" />
+                    </div>
+                    <div className="space-y-1 max-w-sm">
+                      <p className="text-sm font-bold text-[var(--text-primary)]">
+                        Sin mensajes de WhatsApp registrados aún
+                      </p>
+                      <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                        Este contacto está registrado en tu Directorio CRM, pero aún no tiene conversación real capturada por WhatsApp. Sus notas y requerimientos están en la columna derecha. Escribe abajo para iniciar el seguimiento directo por WhatsApp.
+                      </p>
+                    </div>
+                  </div>
+                ) : (selectedConv.mensajes || []).map((m) => {
                   const isAdvisor = m.remitente === 'ASESOR' || m.sender === 'ASESOR' || Boolean(m.fromMe);
                   const advisorLabel =
                     m.senderName && !m.senderName.toLowerCase().includes('bot') && !m.senderName.toLowerCase().includes('ia')

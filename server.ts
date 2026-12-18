@@ -6603,6 +6603,7 @@ function autoRegisterClientFromWhatsAppServer(conv: any, messageText: string, ex
 
       // Interacción automática con propiedades compartidas (Aprobación / Descarte)
       processPropertyInteractionsInConversation(conv, client, getAllCatalogProperties());
+      syncConvMessagesToClientHistory(conv, client);
 
       conv.clientId = client.id;
       conv.estadoCrm = 'SINCRONIZADO';
@@ -6701,6 +6702,7 @@ function autoRegisterClientFromWhatsAppServer(conv: any, messageText: string, ex
       }
 
       processPropertyInteractionsInConversation(conv, newClientRecord, getAllCatalogProperties());
+      syncConvMessagesToClientHistory(conv, newClientRecord);
 
       cachedClientsList.unshift(newClientRecord);
       conv.clientId = newClientId;
@@ -15016,24 +15018,81 @@ try {
   }
 } catch (_) {}
 
+function isSyntheticWhatsAppMessage(msg: any): boolean {
+  if (!msg) return true;
+  const id = String(msg.id || '').trim();
+  const txt = String(msg.texto || msg.contenido || '').trim();
+  const low = txt.toLowerCase();
+  if (!txt) return true;
+  if (id.startsWith('cli_msg_') || id.startsWith('syn_') || id.startsWith('msg_syn_')) {
+    return true;
+  }
+  if (/^tipo:\s*[^|\n]+\|\s*zona:/i.test(txt)) return true;
+  if (
+    low.includes('enriquecimiento automático de requerimientos') ||
+    low.includes('enriquecimiento automatico de requerimientos') ||
+    low.includes('contacto sincronizado automáticamente desde hubspot') ||
+    low.includes('contacto sincronizado automaticamente desde hubspot') ||
+    low.includes('calificado automáticamente por requerimientos') ||
+    low.includes('calificado automaticamente por requerimientos') ||
+    low.includes('calificado automaticamente al ingresar') ||
+    low.includes('calificado automáticamente al ingresar') ||
+    low.startsWith('prospecto registrado desde ') ||
+    low.startsWith('📋 [perfil y requerimientos detectados]') ||
+    low.startsWith('📊 [embudo actualizado]')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function syncConvMessagesToClientHistory(conv: any, client: any) {
+  if (!conv || !client || !Array.isArray(conv.mensajes)) return;
+  const realMsgs = conv.mensajes.filter((m: any) => !isSyntheticWhatsAppMessage(m));
+  if (realMsgs.length === 0) return;
+
+  if (!Array.isArray(client.historialConversaciones)) {
+    client.historialConversaciones = [];
+  } else {
+    client.historialConversaciones = client.historialConversaciones.filter((h: any) => !isSyntheticWhatsAppMessage(h));
+  }
+
+  const existingKeys = new Set(
+    client.historialConversaciones.map(
+      (h: any) => h.id || `${h.direccion || h.remitente}_${String(h.contenido || h.texto || '').trim().slice(0, 80)}`
+    )
+  );
+
+  for (const m of realMsgs.slice(-150)) {
+    const dir = m.remitente === 'ASESOR' ? 'SALIENTE' : 'ENTRANTE';
+    const cleanText = String(m.texto || '').trim();
+    const key = m.id || `${dir}_${cleanText.slice(0, 80)}`;
+    if (!existingKeys.has(key)) {
+      client.historialConversaciones.push({
+        id: m.id || `wa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        direccion: dir,
+        remitente: m.remitente || (dir === 'SALIENTE' ? 'ASESOR' : 'CLIENTE'),
+        contenido: cleanText,
+        texto: cleanText,
+        timestamp: m.timestamp || new Date().toISOString(),
+        canal: 'WHATSAPP',
+      });
+      existingKeys.add(key);
+    }
+  }
+
+  client.historialConversaciones.sort(
+    (a: any, b: any) => new Date(a.timestamp || 0).getTime() - new Date(b.timestamp || 0).getTime()
+  );
+  if (client.historialConversaciones.length > 200) {
+    client.historialConversaciones = client.historialConversaciones.slice(-200);
+  }
+}
+
 function hydrateConversationsFromClientsList() {
   if (!Array.isArray(cachedClientsList) || cachedClientsList.length === 0) return;
   let addedCount = 0;
   let updatedCount = 0;
-
-  const isSyntheticSystemText = (txt: string): boolean => {
-    const low = String(txt || '').toLowerCase().trim();
-    if (!low) return true;
-    return (
-      low.includes('enriquecimiento automático de requerimientos') ||
-      low.includes('enriquecimiento automatico de requerimientos') ||
-      low.includes('contacto sincronizado automáticamente desde hubspot') ||
-      low.includes('contacto sincronizado automaticamente desde hubspot') ||
-      low.includes('calificado automáticamente por requerimientos') ||
-      low.includes('calificado automaticamente por requerimientos') ||
-      low.startsWith('tipo: casa / lote | zona:')
-    );
-  };
 
   for (const client of cachedClientsList) {
     if (!client || (client.id && deletedClientIds.has(String(client.id)))) continue;
@@ -15049,20 +15108,19 @@ function hydrateConversationsFromClientsList() {
 
     const existingConv = findExistingWaConversation(canonicalPhone || rawTel || client.id, convId);
 
-    // Extraer mensajes auténticos del cliente
     const extractedMsgs: StoredWaMessage[] = [];
     const seenTexts = new Set<string>();
 
-    const addMsg = (remitente: "CLIENTE" | "ASESOR", texto: string, rawTs?: any) => {
+    const addRealMsg = (remitente: "CLIENTE" | "ASESOR", texto: string, rawTs?: any, origId?: string) => {
       const t = String(texto || '').trim();
-      if (!t || isInternalSystemAlert(t) || isSyntheticSystemText(t)) return;
-      const sig = `${remitente}_${t.slice(0, 50)}`;
+      if (!t || isInternalSystemAlert(t) || isSyntheticWhatsAppMessage({ id: origId, texto: t })) return;
+      const sig = `${remitente}_${t.slice(0, 80)}`;
       if (seenTexts.has(sig)) return;
       seenTexts.add(sig);
 
       const dtCR = formatDateTimeForCostaRica(rawTs || client.fechaActualizacion || client.fechaCreacion);
       extractedMsgs.push({
-        id: `cli_msg_${client.id}_${extractedMsgs.length}_${Math.random().toString(36).slice(2, 6)}`,
+        id: origId || `wa_hist_${client.id}_${extractedMsgs.length}_${Math.random().toString(36).slice(2, 6)}`,
         remitente,
         texto: t,
         timestamp: dtCR.timestamp,
@@ -15073,79 +15131,15 @@ function hydrateConversationsFromClientsList() {
       });
     };
 
-    // 1. historialConversaciones
     if (Array.isArray(client.historialConversaciones)) {
       for (const h of client.historialConversaciones) {
-        if (!h) continue;
+        if (!h || isSyntheticWhatsAppMessage(h)) continue;
         const rem = h.direccion === 'SALIENTE' || h.remitente === 'ASESOR' ? 'ASESOR' : 'CLIENTE';
-        addMsg(rem, h.contenido || h.texto, h.timestamp);
-      }
-    }
-
-    // 2. notasHistorial
-    if (Array.isArray(client.notasHistorial)) {
-      for (const n of client.notasHistorial) {
-        if (!n || !n.texto) continue;
-        const txt = String(n.texto).trim();
-        const nTs = n.fecha;
-
-        // WhatsApp multi-line export: [hh:mm a. m., dd/mm/yyyy] Sender: text
-        if (txt.includes('[') && txt.includes(']') && txt.includes(':')) {
-          const regex = /\[([^\]]+)\]\s*([^:\n]+):\s*([^\n]+)/g;
-          let match;
-          let matchedAny = false;
-          while ((match = regex.exec(txt)) !== null) {
-            matchedAny = true;
-            const sender = match[2].trim().toLowerCase();
-            const content = match[3].trim();
-            const isAdv = sender.includes('berman') || sender.includes('asesor') || sender.includes('agencia') || sender.includes('arquitectura');
-            addMsg(isAdv ? 'ASESOR' : 'CLIENTE', content, nTs);
-          }
-          if (matchedAny) continue;
-        }
-
-        // Single message: Registro inicial de WhatsApp [date]: "..." or Mensaje de WhatsApp: "..."
-        const mSingle = txt.match(/(?:Registro inicial de WhatsApp|Mensaje de WhatsApp)(?:\s*\[([^\]]+)\])?:\s*"([^"]+)"/);
-        if (mSingle && mSingle[2]) {
-          addMsg('CLIENTE', mSingle[2].trim(), nTs);
-          continue;
-        }
-
-        // Diálogos en notas tipo Cliente: ... / Asesor: ...
-        if (txt.includes('Cliente:') || txt.includes('Asesor:')) {
-          for (const line of txt.split('\n')) {
-            const l = line.trim();
-            if (l.toLowerCase().startsWith('cliente:')) {
-              addMsg('CLIENTE', l.slice(8).trim(), nTs);
-            } else if (l.toLowerCase().startsWith('asesor:')) {
-              addMsg('ASESOR', l.slice(7).trim(), nTs);
-            }
-          }
-          continue;
-        }
-      }
-    }
-
-    // 3. ultimoMovimientoEmbudo
-    const um = client.ultimoMovimientoEmbudo;
-    if (um && um.mensajeContexto) {
-      const ctx = String(um.mensajeContexto).trim();
-      const umTs = um.fechaHora || um.fecha;
-      const isAdv = ctx.toLowerCase().startsWith('asesor:');
-      const cleanCtx = isAdv ? ctx.slice(7).trim() : ctx;
-      addMsg(isAdv ? 'ASESOR' : 'CLIENTE', cleanCtx, umTs);
-    }
-
-    // 4. Notas del expediente si no hubo mensajes
-    if (extractedMsgs.length === 0 && client.notas && String(client.notas).trim()) {
-      const cleanNotes = String(client.notas).trim();
-      if (!isInternalSystemAlert(cleanNotes)) {
-        addMsg('CLIENTE', cleanNotes, client.fechaActualizacion || client.fechaCreacion);
+        addRealMsg(rem, h.contenido || h.texto, h.timestamp, h.id);
       }
     }
 
     if (existingConv) {
-      // Enriquecer conversación existente si tenía pocos mensajes o ninguno
       let addedToExisting = 0;
       if (!Array.isArray(existingConv.mensajes)) {
         existingConv.mensajes = [];
@@ -15175,11 +15169,11 @@ function hydrateConversationsFromClientsList() {
         existingConv.clientNombre = client.nombre;
         (existingConv as any).nombreManual = true;
       }
-    } else {
-      // Crear nueva conversación capturada
-      const clientDt = formatDateTimeForCostaRica(
-        extractedMsgs[extractedMsgs.length - 1]?.timestamp || client.ultimoContacto || client.fechaActualizacion || client.fechaCreacion
-      );
+      syncConvMessagesToClientHistory(existingConv, client);
+    } else if (extractedMsgs.length > 0) {
+      extractedMsgs.sort((a, b) => new Date(a.timestamp || 0).getTime() - new Date(b.timestamp || 0).getTime());
+      const last = extractedMsgs[extractedMsgs.length - 1];
+      const clientDt = formatDateTimeForCostaRica(last?.timestamp || client.ultimoContacto || client.fechaActualizacion);
 
       const newConv: StoredWaConversation = {
         id: convId,
@@ -15190,7 +15184,7 @@ function hydrateConversationsFromClientsList() {
         agencyWhatsappNumber: "50670255586",
         agencyAdvisorName: client.asesorResponsable || "Director Inmobiliario",
         advisorId: "asesor-principal",
-        fechaCaptura: client.fechaCreacion || clientDt.timestamp,
+        fechaCaptura: extractedMsgs[0]?.timestamp || client.fechaCreacion || clientDt.timestamp,
         ultimaActualizacion: clientDt.timestamp,
         dia: clientDt.dia,
         hora: clientDt.hora,
@@ -15209,8 +15203,9 @@ function hydrateConversationsFromClientsList() {
   }
 
   if (addedCount > 0 || updatedCount > 0) {
-    console.log(`[WhatsAppEngine] 🔄 Hidratadas ${addedCount} conversaciones nuevas y ${updatedCount} enriquecidas desde el Directorio CRM.`);
+    console.log(`[WhatsAppEngine] 🔄 Sincronizadas ${addedCount} conversaciones con historial real y ${updatedCount} enriquecidas con el Directorio CRM.`);
     scheduleSavePersistedConversations();
+    scheduleSaveClientsToDisk();
   }
 }
 
@@ -15352,31 +15347,38 @@ function loadPersistedConversations() {
             (conv as any).contactName = conv.clientNombre;
           }
 
-          // Enriquecer con fecha y hora explícita si venía de un formato anterior
-          if (!conv.dia || !conv.hora || !conv.fechaHoraLegible) {
-            const dt = formatDateTimeForCostaRica(conv.ultimaActualizacion || conv.fechaCaptura);
-            conv.dia = dt.dia;
-            conv.hora = dt.hora;
-            conv.diaSemana = dt.diaSemana;
-            conv.fechaHoraLegible = dt.fechaHoraLegible;
+          // Purgar mensajes sintéticos / notas CRM falsas para garantizar solo conversaciones reales de WhatsApp
+          const realMessages = (Array.isArray(conv.mensajes) ? conv.mensajes : []).filter(
+            (m: any) => !isSyntheticWhatsAppMessage(m)
+          );
+          if (realMessages.length === 0) {
+            continue;
           }
-
-          if (Array.isArray(conv.mensajes)) {
-            for (const m of conv.mensajes) {
-              if (m && (!m.dia || !m.hora || !m.fechaHoraLegible)) {
-                const dtM = formatDateTimeForCostaRica(m.timestamp);
-                m.dia = dtM.dia;
-                m.hora = dtM.hora;
-                m.diaSemana = dtM.diaSemana;
-                m.fechaHoraLegible = dtM.fechaHoraLegible;
-              }
+          conv.mensajes = realMessages.sort(
+            (a: any, b: any) => new Date(a.timestamp || 0).getTime() - new Date(b.timestamp || 0).getTime()
+          );
+          for (const m of conv.mensajes) {
+            if (m && (!m.dia || !m.hora || !m.fechaHoraLegible)) {
+              const dtM = formatDateTimeForCostaRica(m.timestamp);
+              m.dia = dtM.dia;
+              m.hora = dtM.hora;
+              m.diaSemana = dtM.diaSemana;
+              m.fechaHoraLegible = dtM.fechaHoraLegible;
             }
+          }
+          const lastReal = conv.mensajes[conv.mensajes.length - 1];
+          if (lastReal) {
+            conv.ultimaActualizacion = lastReal.timestamp;
+            conv.dia = lastReal.dia;
+            conv.hora = lastReal.hora;
+            conv.diaSemana = lastReal.diaSemana;
+            conv.fechaHoraLegible = lastReal.fechaHoraLegible;
           }
 
           capturedLiveConversations.set(canonicalId, conv);
         }
 
-        console.log(`[WhatsAppEngine] 📂 ${capturedLiveConversations.size} conversaciones consolidadas y cargadas desde disco.`);
+        console.log(`[WhatsAppEngine] 📂 ${capturedLiveConversations.size} conversaciones reales (purgadas de sintéticos) cargadas desde disco.`);
         hydrateConversationsFromClientsList();
         savePersistedConversations();
 
@@ -20816,19 +20818,17 @@ function isConvDeleted(id?: string, phone?: string): boolean {
 
 // Endpoint para que el CRM obtenga todas las conversaciones capturadas por el socket
 app.get("/api/whatsapp/conversations", (req, res) => {
-  if (capturedLiveConversations.size < 20 && Array.isArray(cachedClientsList) && cachedClientsList.length > 0) {
-    try {
-      hydrateConversationsFromClientsList();
-    } catch (_) {}
-  }
-
-  // Consolidar unificadamente por número de teléfono de 8 dígitos para eliminar duplicados
+  // Consolidar unificadamente por número de teléfono de 8 dígitos para eliminar duplicados (SOLO conversaciones con mensajes reales)
   const map8 = new Map<string, StoredWaConversation>();
 
   for (const conv of capturedLiveConversations.values()) {
     if (!conv || !conv.id) continue;
     if (isConvDeleted(conv.id, conv.clientTelefono)) continue;
     if (isExcludedPhone(conv.clientTelefono)) continue;
+    const cleanRealMsgs = (Array.isArray(conv.mensajes) ? conv.mensajes : []).filter(
+      (m: any) => !isSyntheticWhatsAppMessage(m)
+    );
+    if (cleanRealMsgs.length === 0) continue;
 
     const digits = String(conv.clientTelefono || "").replace(/\D/g, "");
     const digits8 = digits.length >= 8 ? digits.slice(-8) : (digits || conv.id);
@@ -20863,17 +20863,22 @@ app.get("/api/whatsapp/conversations", (req, res) => {
 
     const existing = map8.get(digits8);
     if (!existing) {
+      const sortedMsgs = [...cleanRealMsgs].sort(
+        (a: any, b: any) => new Date(a.timestamp || 0).getTime() - new Date(b.timestamp || 0).getTime()
+      );
+      const lastReal = sortedMsgs[sortedMsgs.length - 1];
       map8.set(digits8, {
         ...conv,
         clientNombre: resolvedNameForConv,
         nombre: resolvedNameForConv,
         contactName: resolvedNameForConv,
-        mensajes: [...(conv.mensajes || [])],
+        ...(lastReal ? { ultimaActualizacion: lastReal.timestamp, dia: lastReal.dia, hora: lastReal.hora, fechaHoraLegible: lastReal.fechaHoraLegible } : {}),
+        mensajes: sortedMsgs,
       });
     } else {
       // Unificar mensajes en un solo hilo cronológico
       const existingMsgIds = new Set((existing.mensajes || []).map((m: any) => m.id || `${m.timestamp}-${m.texto}`));
-      for (const m of (conv.mensajes || [])) {
+      for (const m of cleanRealMsgs) {
         const mKey = m.id || `${m.timestamp}-${m.texto}`;
         if (!existingMsgIds.has(mKey)) {
           existing.mensajes.push(m);
