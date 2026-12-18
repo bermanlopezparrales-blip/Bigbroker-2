@@ -60,7 +60,8 @@ export type CrmTabId =
   | 'leads_meta'
   | 'activity_log'
   | 'requerimientos_terceros'
-  | 'correo';
+  | 'correo'
+  | 'blog_seo';
 
 interface SubModuleItem {
   id: CrmTabId | 'modal_meta';
@@ -397,6 +398,17 @@ export const CrmSidebarNav: React.FC<CrmSidebarNavProps> = ({
             description: 'Dirección web personalizada www de la inmobiliaria',
             keywords: ['dominio', 'web', 'dns', 'enlace', 'pagina', 'internet', 'url'],
           },
+          {
+            id: 'blog_seo',
+            label: 'Blog & Artículos SEO',
+            shortLabel: 'Blog SEO',
+            icon: FileText,
+            badge: 'SEO',
+            badgeColor: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40',
+            domId: 'crm-tab-blog-seo-btn',
+            description: 'Redacta guías inmobiliarias con fotos optimizadas, IA y posicionamiento en tu dominio',
+            keywords: ['blog', 'articulos', 'guias', 'seo', 'contenido', 'publicaciones', 'google'],
+          },
         ],
       },
     ];
@@ -404,6 +416,7 @@ export const CrmSidebarNav: React.FC<CrmSidebarNavProps> = ({
     const titularOnlyIds = new Set<string>([
       'marca',
       'dominio',
+      'blog_seo',
       'usuarios_seguridad',
       'ia_copilot',
       'laboratorio_ia',

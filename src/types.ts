@@ -1653,4 +1653,31 @@ export interface AgencyNewsItem {
   property?: WallPropertyAttachment;
 }
 
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle?: string;
+  metaDescription: string;
+  category: string;
+  tags?: string[];
+  contentHtml: string;
+  featuredImage?: string;
+  featuredImageAlt?: string;
+  galleryImages?: string[];
+  authorName: string;
+  readingTimeMin?: number;
+  status: 'DRAFT' | 'PUBLISHED';
+  featured?: boolean;
+  relatedPropertyIds?: string[];
+  ctaLabel?: string;
+  ctaUrl?: string;
+  viewsCount?: number;
+  hubspotPostId?: string;
+  hubspotUrl?: string;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 

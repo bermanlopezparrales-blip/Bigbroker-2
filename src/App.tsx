@@ -8,6 +8,8 @@ import { MortgageCalculator } from './components/MortgageCalculator';
 import { TeamSection } from './components/TeamSection';
 import { PartnersSection } from './components/PartnersSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
+import { BermanBlogSection } from './components/BermanBlogSection';
+import { BlogArticleView } from './components/BlogArticleView';
 import { SellerAdvisorySection } from './components/SellerAdvisorySection';
 import { SellerAdvisoryModal } from './components/SellerAdvisoryModal';
 import { BuyerCaptureModal } from './components/BuyerCaptureModal';
@@ -20,7 +22,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AgencySettingsProvider, useAgencySettings } from './context/AgencySettingsContext';
 import { PwaInstallBanner } from './components/common/PwaInstallBanner';
-import { Property } from './types';
+import { Property, BlogPost } from './types';
 import { resolvePropertyCommercialModality, doesPropertyAcceptFinancing } from './utils/costaRicaClosingCosts';
 import { PROPERTIES_DATA, CRM_FEATURED_PROPERTY } from './data/initialData';
 import {
@@ -71,6 +73,7 @@ function AppContent() {
       if (p === '/terms' || p === '/terminos') return 'terms';
       if (p === '/privacy' || p === '/privacidad') return 'privacy';
       if (p === '/refunds' || p === '/refund' || p === '/reembolsos') return 'refunds';
+      if (p === '/blog' || p.startsWith('/blog/')) return 'public';
       const params = new URLSearchParams(window.location.search);
       // Si la URL contiene un parametro de ficha o propiedad, SIEMPRE abrir en vista publica
       if (params.get('ficha') || params.get('propiedad')) return 'public';
@@ -160,6 +163,46 @@ function AppContent() {
   const [isAiChatOpen, setIsAiChatOpen] = useState<boolean>(false);
   const [clientsList, setClientsList] = useState<ClientRecord[]>(() => getLocalClients());
   const [calendarEvents, setCalendarEvents] = useState<CrmCalendarEvent[]>([]);
+  const [publishedBlogPosts, setPublishedBlogPosts] = useState<BlogPost[]>([]);
+  const [selectedBlogPost, setSelectedBlogPost] = useState<BlogPost | null>(() => {
+    if (typeof window !== 'undefined' && (window as any).__INITIAL_BLOG_POST__) {
+      return (window as any).__INITIAL_BLOG_POST__;
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    fetch('/api/blog/posts')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.posts)) {
+          setPublishedBlogPosts(data.posts);
+          if (typeof window !== 'undefined' && window.location.pathname.startsWith('/blog/') && !selectedBlogPost) {
+            const urlSlug = decodeURIComponent(window.location.pathname.replace(/^\/blog\//i, '').replace(/\/+$/, '')).toLowerCase();
+            const found = data.posts.find((p: BlogPost) => String(p.slug || '').toLowerCase() === urlSlug);
+            if (found) setSelectedBlogPost(found);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleOpenBlogPost = (post: BlogPost) => {
+    setSelectedBlogPost(post);
+    if (typeof window !== 'undefined') {
+      const nextUrl = `/blog/${encodeURIComponent(post.slug)}`;
+      window.history.pushState({}, '', nextUrl);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    fetch(`/api/blog/posts/${encodeURIComponent(post.slug)}`).catch(() => {});
+  };
+
+  const handleCloseBlogPost = () => {
+    setSelectedBlogPost(null);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({}, '', '/?view=public');
+    }
+  };
 
   // Initialize theme tokens & public property sync immediately
   useEffect(() => {
@@ -759,6 +802,18 @@ function AppContent() {
               </div>
             </div>
           )
+        ) : selectedBlogPost ? (
+          <BlogArticleView
+            post={selectedBlogPost}
+            allPosts={publishedBlogPosts}
+            properties={properties}
+            onClose={handleCloseBlogPost}
+            onSelectPost={handleOpenBlogPost}
+            onSelectProperty={(prop) => {
+              handleCloseBlogPost();
+              handleOpenPropertyModal(prop);
+            }}
+          />
         ) : (
           <div className="flex flex-col min-h-screen pb-20 md:pb-8 select-none sm:select-auto bg-[var(--bg-main)] text-[var(--text-primary)]">
             {/* Top Bar & Sticky Header */}
@@ -766,6 +821,7 @@ function AppContent() {
               onNavigateSection={handleNavigateSection}
               onOpenSellerModal={() => setIsSellerModalOpen(true)}
               onOpenBuyerModal={() => setIsBuyerModalOpen(true)}
+              hasPublishedBlogPosts={publishedBlogPosts.length > 0}
             />
 
             {/* PWA Mobile Install Banner (diferido tras scroll para no empujar el Hero) */}
@@ -823,6 +879,12 @@ function AppContent() {
 
             {/* Testimonials & Verified Client Reviews (Escazu, Guanacaste & Central Valley) */}
             <TestimonialsSection />
+
+            {/* Blog & Guías Inmobiliarias (Automático cuando hay artículos publicados) */}
+            <BermanBlogSection
+              posts={publishedBlogPosts}
+              onSelectPost={handleOpenBlogPost}
+            />
 
             {/* Team & Expertise Section */}
             <TeamSection />

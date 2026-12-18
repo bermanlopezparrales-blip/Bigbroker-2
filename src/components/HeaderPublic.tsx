@@ -10,12 +10,14 @@ interface HeaderPublicProps {
   onOpenSellerModal?: () => void;
   onOpenBuyerModal?: () => void;
   onOpenCrm?: () => void;
+  hasPublishedBlogPosts?: boolean;
 }
 
 export const HeaderPublic: React.FC<HeaderPublicProps> = ({
   onNavigateSection,
   onOpenSellerModal,
   onOpenBuyerModal,
+  hasPublishedBlogPosts = false,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -268,6 +270,14 @@ export const HeaderPublic: React.FC<HeaderPublicProps> = ({
             >
               {t('nav.reviews', 'Reseñas & Casos')}
             </button>
+            {hasPublishedBlogPosts && (
+              <button
+                onClick={() => handleNavClick('blog-guias')}
+                className="py-2 hover:text-[var(--accent-primary)] transition-colors duration-150 cursor-pointer"
+              >
+                {t('nav.blog', 'Blog & Guías')}
+              </button>
+            )}
             <button
               onClick={() => handleNavClick('equipo')}
               className="py-2 hover:text-[var(--accent-primary)] transition-colors duration-150 cursor-pointer"
@@ -406,6 +416,14 @@ export const HeaderPublic: React.FC<HeaderPublicProps> = ({
             >
               {t('nav.reviews', 'Reseñas & Casos de Éxito')}
             </button>
+            {hasPublishedBlogPosts && (
+              <button
+                className="min-h-[40px] text-left text-[var(--text-primary)] py-2 font-medium tracking-wide hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+                onClick={() => handleNavClick('blog-guias')}
+              >
+                {t('nav.blog', 'Blog & Guías')}
+              </button>
+            )}
             <button
               className="min-h-[40px] text-left text-[var(--text-primary)] py-2 font-medium tracking-wide hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
               onClick={() => handleNavClick('equipo')}

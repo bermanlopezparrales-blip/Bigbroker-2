@@ -26,6 +26,13 @@ import { registerCrmWallRoutes, recordPropertyCreatedNews } from "./src/services
 import { registerRealtimeSyncRoutes, broadcastRealtimeEvent } from "./src/services/crmRealtimeServer";
 import { registerSaasBillingRoutes } from "./server/saasBilling";
 import {
+  loadBlogPostsFromDisk,
+  saveBlogPostsToDisk,
+  slugifyBlogTitle,
+  estimateReadingTimeMin,
+  type ServerBlogPost,
+} from "./src/services/blogServerService";
+import {
   ensureAdvisorAccounts as crmEnsureAccounts,
   signCrmToken as crmSignToken,
   resolveActor as crmResolveActor,
@@ -559,6 +566,10 @@ if (!fs.existsSync(VIDEOS_UPLOADS_DIR)) {
 const DOCUMENTS_UPLOADS_DIR = path.join(UPLOADS_DIR, "documents");
 if (!fs.existsSync(DOCUMENTS_UPLOADS_DIR)) {
   fs.mkdirSync(DOCUMENTS_UPLOADS_DIR, { recursive: true });
+}
+const BLOG_UPLOADS_DIR = path.join(UPLOADS_DIR, "blog");
+if (!fs.existsSync(BLOG_UPLOADS_DIR)) {
+  fs.mkdirSync(BLOG_UPLOADS_DIR, { recursive: true });
 }
 
 // Servir fotos con caché agresiva y sin requerir autenticación para carga en clientes y portales
@@ -1107,6 +1118,249 @@ registerCrmWallRoutes(app, {
 // Rutas de Facturación SaaS Multi-Tenant BigBroker 2 (CR: SINPE/Onvo/Tilopay | INTL: Lemon Squeezy/Paddle)
 registerSaasBillingRoutes(app, {
   getSupabase: () => getServerSupabaseClient(),
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// MÓDULO NATIVO DE BLOG & ARTÍCULOS SEO (POR INSTANCIA, AISLADO Y MULTI-TENANT)
+// ══════════════════════════════════════════════════════════════════════════════
+const BLOG_POSTS_FILE = "cached_blog_posts.json";
+let cachedBlogPostsList: ServerBlogPost[] = loadBlogPostsFromDisk(BLOG_POSTS_FILE, false);
+
+// Listar artículos del blog (público: solo PUBLISHED; CRM con ?includeDrafts=1: todos)
+app.get("/api/blog/posts", (req, res) => {
+  try {
+    const wantsDrafts = req.query.includeDrafts === "1" || req.query.includeDrafts === "true";
+    const actor = crmResolveActor(req, cachedAgencySettings);
+    const canSeeDrafts = wantsDrafts && (Boolean(actor) || isPinAuthorized(req));
+    const list = (cachedBlogPostsList || [])
+      .filter((p) => (canSeeDrafts ? true : p.status === "PUBLISHED"))
+      .sort((a, b) => {
+        if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
+        return new Date(b.publishedAt || b.updatedAt || b.createdAt).getTime() - new Date(a.publishedAt || a.updatedAt || a.createdAt).getTime();
+      });
+    res.json({ success: true, posts: list, total: list.length });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Error consultando blog" });
+  }
+});
+
+// Obtener un artículo por slug o id (incrementa vistas en acceso público)
+app.get("/api/blog/posts/:slugOrId", (req, res) => {
+  try {
+    const key = decodeURIComponent(String(req.params.slugOrId || "")).trim().toLowerCase();
+    const post = cachedBlogPostsList.find(
+      (p) => String(p.slug || "").toLowerCase() === key || String(p.id || "").toLowerCase() === key
+    );
+    if (!post) {
+      return res.status(404).json({ success: false, error: "Artículo no encontrado" });
+    }
+    const actor = crmResolveActor(req, cachedAgencySettings);
+    if (post.status !== "PUBLISHED" && !actor && !isPinAuthorized(req)) {
+      return res.status(404).json({ success: false, error: "Artículo no publicado" });
+    }
+    if (post.status === "PUBLISHED") {
+      post.viewsCount = (Number(post.viewsCount) || 0) + 1;
+      saveBlogPostsToDisk(BLOG_POSTS_FILE, cachedBlogPostsList);
+    }
+    res.json({ success: true, post });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Error consultando artículo" });
+  }
+});
+
+// Subir imagen optimizada para el blog (guardada en uploads/blog/ por instancia)
+app.post("/api/upload/blog-image", (req, res) => {
+  try {
+    const actor = crmResolveActor(req, cachedAgencySettings);
+    if (!actor && !isPinAuthorized(req)) {
+      return res.status(401).json({ success: false, error: "Sesión CRM requerida" });
+    }
+    const imageDataUrl = String(req.body?.image || "");
+    const rawName = String(req.body?.name || "blog_img").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40);
+    const match = imageDataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
+    if (!match) {
+      return res.status(400).json({ success: false, error: "Formato de imagen inválido (se esperaba data:image/* base64)" });
+    }
+    const ext = match[1].toLowerCase() === "jpeg" ? "jpg" : match[1].toLowerCase();
+    const buffer = Buffer.from(match[2], "base64");
+    if (buffer.length > 8 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: "La imagen excede el límite de 8 MB" });
+    }
+    if (!fs.existsSync(BLOG_UPLOADS_DIR)) {
+      fs.mkdirSync(BLOG_UPLOADS_DIR, { recursive: true });
+    }
+    const filename = `${rawName}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    fs.writeFileSync(path.join(BLOG_UPLOADS_DIR, filename), buffer);
+    const url = `/api/uploads/blog/${filename}`;
+    res.json({ success: true, url, sizeKb: Math.round(buffer.length / 1024) });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Error subiendo imagen del blog" });
+  }
+});
+
+// Crear o actualizar artículo del blog (solo Asesor Titular / PIN)
+app.post("/api/blog/posts", async (req, res) => {
+  try {
+    const actor = crmResolveActor(req, cachedAgencySettings);
+    if (!actor && !isPinAuthorized(req)) {
+      return res.status(401).json({ success: false, error: "Sesión CRM requerida" });
+    }
+    if (actor && actor.crmRole === "ASESOR") {
+      return res.status(403).json({ success: false, error: "Solo el Asesor Titular puede administrar el Blog." });
+    }
+
+    const body = req.body || {};
+    const title = String(body.title || "").trim();
+    if (!title) {
+      return res.status(400).json({ success: false, error: "El título del artículo es obligatorio." });
+    }
+
+    const now = new Date().toISOString();
+    const existingIdx = body.id ? cachedBlogPostsList.findIndex((p) => String(p.id) === String(body.id)) : -1;
+    const existing = existingIdx >= 0 ? cachedBlogPostsList[existingIdx] : null;
+
+    let slug = slugifyBlogTitle(body.slug || title);
+    const slugConflict = cachedBlogPostsList.some((p) => p.slug === slug && p.id !== existing?.id);
+    if (slugConflict) {
+      slug = `${slug}-${Date.now().toString().slice(-4)}`;
+    }
+
+    const contentHtml = String(body.contentHtml || "").trim();
+    const plainExcerpt = contentHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+    const status: "DRAFT" | "PUBLISHED" = body.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+
+    const savedPost: ServerBlogPost = {
+      id: existing?.id || `blog-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      slug,
+      title,
+      subtitle: String(body.subtitle || "").trim() || undefined,
+      metaDescription: String(body.metaDescription || "").trim() || plainExcerpt,
+      category: String(body.category || "Guía Inmobiliaria").trim(),
+      tags: Array.isArray(body.tags)
+        ? body.tags.map((t: any) => String(t).trim()).filter(Boolean)
+        : typeof body.tags === "string"
+        ? body.tags.split(",").map((t: string) => t.trim()).filter(Boolean)
+        : existing?.tags || [],
+      contentHtml,
+      featuredImage: String(body.featuredImage || "").trim() || existing?.featuredImage || undefined,
+      featuredImageAlt: String(body.featuredImageAlt || title).trim(),
+      galleryImages: Array.isArray(body.galleryImages) ? body.galleryImages : existing?.galleryImages || [],
+      authorName: String(body.authorName || cachedAgencySettings?.agencyName || "Dirección Inmobiliaria").trim(),
+      readingTimeMin: Number(body.readingTimeMin) || estimateReadingTimeMin(contentHtml),
+      status,
+      featured: Boolean(body.featured),
+      relatedPropertyIds: Array.isArray(body.relatedPropertyIds) ? body.relatedPropertyIds.slice(0, 4) : existing?.relatedPropertyIds || [],
+      ctaLabel: String(body.ctaLabel || "").trim() || undefined,
+      ctaUrl: String(body.ctaUrl || "").trim() || undefined,
+      viewsCount: existing?.viewsCount || 0,
+      publishedAt: status === "PUBLISHED" ? existing?.publishedAt || now : existing?.publishedAt,
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+    };
+
+    if (savedPost.featured) {
+      cachedBlogPostsList = cachedBlogPostsList.map((p) => ({ ...p, featured: p.id === savedPost.id }));
+    }
+
+    if (existingIdx >= 0) {
+      cachedBlogPostsList[existingIdx] = savedPost;
+    } else {
+      cachedBlogPostsList.unshift(savedPost);
+    }
+    saveBlogPostsToDisk(BLOG_POSTS_FILE, cachedBlogPostsList);
+    res.json({ success: true, post: savedPost, total: cachedBlogPostsList.length });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Error guardando artículo del blog" });
+  }
+});
+
+// Eliminar artículo del blog
+app.delete("/api/blog/posts/:id", (req, res) => {
+  try {
+    const actor = crmResolveActor(req, cachedAgencySettings);
+    if (!actor && !isPinAuthorized(req)) {
+      return res.status(401).json({ success: false, error: "Sesión CRM requerida" });
+    }
+    if (actor && actor.crmRole === "ASESOR") {
+      return res.status(403).json({ success: false, error: "Solo el Asesor Titular puede eliminar artículos." });
+    }
+    const id = String(req.params.id || "");
+    const before = cachedBlogPostsList.length;
+    cachedBlogPostsList = cachedBlogPostsList.filter((p) => String(p.id) !== id);
+    if (cachedBlogPostsList.length !== before) {
+      saveBlogPostsToDisk(BLOG_POSTS_FILE, cachedBlogPostsList);
+    }
+    res.json({ success: true, total: cachedBlogPostsList.length });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Error eliminando artículo" });
+  }
+});
+
+// Asistente IA para redactar borrador SEO de artículo en 1 clic
+app.post("/api/blog/ai-draft", async (req, res) => {
+  try {
+    const actor = crmResolveActor(req, cachedAgencySettings);
+    if (!actor && !isPinAuthorized(req)) {
+      return res.status(401).json({ success: false, error: "Sesión CRM requerida" });
+    }
+    const topic = String(req.body?.topic || "").trim();
+    const zone = String(req.body?.zone || "Costa Rica").trim();
+    const category = String(req.body?.category || "Guía de Inversión").trim();
+    if (!topic) {
+      return res.status(400).json({ success: false, error: "Indica un tema para redactar el borrador." });
+    }
+    const agencyName = cachedAgencySettings?.agencyName || "BigBroker";
+
+    const apiKey = process.env.GEMINI_API_KEY || "";
+    if (apiKey) {
+      try {
+        const ai = new GoogleGenAI({ apiKey });
+        const prompt = `Redacta un artículo de blog inmobiliario en español, profesional, claro, escaneable y optimizado para SEO en ${zone} para la inmobiliaria "${agencyName}".
+Tema: "${topic}"
+Categoría: "${category}"
+Devuelve SOLO un JSON válido con esta estructura exacta (sin markdown):
+{
+  "title": "Título SEO atractivo (máx 85 caracteres)",
+  "subtitle": "Subtítulo breve de 1 línea",
+  "metaDescription": "Meta descripción SEO de 140-155 caracteres",
+  "tags": ["tag1", "tag2", "tag3", "tag4"],
+  "contentHtml": "HTML limpio usando solo <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong> (entre 450 y 700 palabras, estructurado en 3 o 4 secciones con recomendaciones prácticas y cierre con invitación a asesoría)"
+}`;
+        const response = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: prompt,
+        });
+        const rawText = (response.text || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(rawText);
+        if (parsed?.title && parsed?.contentHtml) {
+          return res.json({ success: true, draft: parsed });
+        }
+      } catch (aiErr: any) {
+        console.warn("[BlogAiDraft] Fallback a plantilla estructurada:", aiErr?.message);
+      }
+    }
+
+    const fallbackDraft = {
+      title: `${topic}: Guía Práctica en ${zone}`,
+      subtitle: `Claves técnicas, legales y financieras para tomar la mejor decisión con ${agencyName}.`,
+      metaDescription: `Descubre qué considerar sobre ${topic.toLowerCase()} en ${zone}. Asesoría inmobiliaria profesional y transparente con ${agencyName}.`.slice(0, 158),
+      tags: [zone, category, "Bienes Raíces", agencyName],
+      contentHtml: `<p>Al analizar <strong>${topic}</strong> en <strong>${zone}</strong>, contar con información técnica verificada y acompañamiento profesional marca la diferencia entre una decisión apresurada y una inversión patrimonial segura.</p>
+<h2>1. Aspectos clave que debes verificar</h2>
+<ul>
+  <li><strong>Respaldo registral y legal:</strong> Verificar situación de la finca, plano catastrado visado y ausencia de gravámenes.</li>
+  <li><strong>Ubicación y plusvalía:</strong> Evaluar accesos, servicios cercanos, seguridad y proyección de crecimiento en ${zone}.</li>
+  <li><strong>Condiciones financieras:</strong> Comparar opciones de pago de contado o financiamiento bancario y costos de cierre.</li>
+</ul>
+<h2>2. Cómo te acompañamos en ${agencyName}</h2>
+<p>Nuestro equipo realiza un acompañamiento integral desde la selección de propiedades verificadas hasta la negociación y cierre notarial.</p>
+<h2>3. Siguiente paso recomendado</h2>
+<p>Explora las propiedades disponibles en nuestro catálogo y contáctanos directamente por WhatsApp para recibir opciones filtradas según tu presupuesto y objetivos en ${zone}.</p>`,
+    };
+    res.json({ success: true, draft: fallbackDraft });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Error generando borrador" });
+  }
 });
 
 // Endpoint para consultar la identidad de marca activa en el servidor
@@ -22692,6 +22946,52 @@ function renderAppHtml(req: express.Request, res: express.Response) {
     });
   }
 
+  // Detectar si la solicitud corresponde a un artículo del Blog nativo (/blog/:slug) para SSR completo
+  let matchedBlogPost: ServerBlogPost | null = null;
+  if (req.path && req.path.startsWith('/blog/')) {
+    const reqBlogSlug = decodeURIComponent(req.path.replace(/^\/blog\//i, '').replace(/\/+$/, '')).toLowerCase();
+    matchedBlogPost =
+      (cachedBlogPostsList || []).find(
+        (b) => b.status === 'PUBLISHED' && (String(b.slug || '').toLowerCase() === reqBlogSlug || String(b.id || '').toLowerCase() === reqBlogSlug)
+      ) || null;
+    if (matchedBlogPost) {
+      const escAttr = (s: string) => String(s || '').replace(/"/g, '&quot;');
+      const blogFullTitle = `${matchedBlogPost.title} | ${agency}`;
+      const blogDesc = matchedBlogPost.metaDescription || matchedBlogPost.subtitle || ogDesc;
+      const blogUrl = `${instanceCanonicalDomain}/blog/${encodeURIComponent(matchedBlogPost.slug)}`;
+      const blogImg = matchedBlogPost.featuredImage
+        ? matchedBlogPost.featuredImage.startsWith('http')
+          ? matchedBlogPost.featuredImage
+          : `${instanceCanonicalDomain}${matchedBlogPost.featuredImage.startsWith('/') ? '' : '/'}${matchedBlogPost.featuredImage}`
+        : '';
+
+      html = html
+        .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escAttr(blogFullTitle)}</title>`)
+        .replace(/<meta\s+name=["']description["']\s+content=["'][\s\S]*?["']\s*\/?>/i, `<meta name="description" content="${escAttr(blogDesc)}" />`)
+        .replace(/<meta\s+property=["']og:title["']\s+content=["'][\s\S]*?["']\s*\/?>/i, `<meta property="og:title" content="${escAttr(blogFullTitle)}" />`)
+        .replace(/<meta\s+property=["']og:description["']\s+content=["'][\s\S]*?["']\s*\/?>/i, `<meta property="og:description" content="${escAttr(blogDesc)}" />`)
+        .replace(/<meta\s+property=["']og:url["']\s+content=["'][\s\S]*?["']\s*\/?>/i, `<meta property="og:url" content="${escAttr(blogUrl)}" />`)
+        .replace(/<link\s+rel=["']canonical["'][^>]*\/?>/i, `<link rel="canonical" href="${escAttr(blogUrl)}" />`);
+      if (blogImg) {
+        html = html
+          .replace(/<meta\s+property=["']og:image["']\s+content=["'][\s\S]*?["']\s*\/?>/i, `<meta property="og:image" content="${escAttr(blogImg)}" />`)
+          .replace(/<meta\s+name=["']twitter:image["']\s+content=["'][\s\S]*?["']\s*\/?>/i, `<meta name="twitter:image" content="${escAttr(blogImg)}" />`);
+      }
+
+      instanceSchemaGraph.push({
+        "@type": "BlogPosting",
+        headline: matchedBlogPost.title,
+        description: blogDesc,
+        url: blogUrl,
+        ...(blogImg ? { image: blogImg } : {}),
+        datePublished: matchedBlogPost.publishedAt || matchedBlogPost.createdAt,
+        dateModified: matchedBlogPost.updatedAt,
+        author: { "@type": "Organization", name: matchedBlogPost.authorName || agency },
+        publisher: { "@type": "Organization", name: agency, url: instanceCanonicalDomain },
+      });
+    }
+  }
+
   const dynamicJsonLd = `<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@graph": instanceSchemaGraph }, null, 2)}\n</script>`;
   if (html.includes('<script type="application/ld+json">')) {
     html = html.replace(/<script\s+type=["']application\/ld\+json["']>[\s\S]*?<\/script>/i, dynamicJsonLd);
@@ -22699,12 +22999,13 @@ function renderAppHtml(req: express.Request, res: express.Response) {
     html = html.replace('</head>', `    ${dynamicJsonLd}\n  </head>`);
   }
 
-  // Inyectar script con configuración, tema de inicio y propiedad pre-cargada al final de </head>
+  // Inyectar script con configuración, tema de inicio, propiedad y artículo de blog pre-cargado al final de </head>
   // (Mantiene og:title, og:description y og:image en los primeros 1.5 KB del documento para WhatsApp y Facebook)
   const publicSafeSettings = crmSanitizeSettings(cachedAgencySettings || {}, null);
   const publicSafeProp = matchedClientProperty ? crmSanitizeProperty(matchedClientProperty, null) : null;
   const initialPropJson = publicSafeProp ? safeJsonStringify(publicSafeProp) : 'null';
-  const initialScript = `<script>window.__INITIAL_THEME__ = "${brandTheme}"; window.__INITIAL_AGENCY_SETTINGS__ = ${safeJsonStringify(publicSafeSettings)}; window.__INITIAL_SELECTED_PROPERTY__ = ${initialPropJson}; document.documentElement.setAttribute('data-theme', "${brandTheme}");</script>`;
+  const initialBlogJson = matchedBlogPost ? safeJsonStringify(matchedBlogPost) : 'null';
+  const initialScript = `<script>window.__INITIAL_THEME__ = "${brandTheme}"; window.__INITIAL_AGENCY_SETTINGS__ = ${safeJsonStringify(publicSafeSettings)}; window.__INITIAL_SELECTED_PROPERTY__ = ${initialPropJson}; window.__INITIAL_BLOG_POST__ = ${initialBlogJson}; document.documentElement.setAttribute('data-theme', "${brandTheme}");</script>`;
   if (html.includes('</head>')) {
     html = html.replace('</head>', `    ${initialScript}\n  </head>`);
   } else {
@@ -22714,11 +23015,11 @@ function renderAppHtml(req: express.Request, res: express.Response) {
   return res.status(200).send(html);
 }
 
-// Ruta principal para rastreadores sociales y clientes web directos (tanto query ?ficha= como path /propiedad/:id)
-app.get(['/', '/index.html', '/propiedad/:id', '/propiedades/:id', '/ficha/:id', '/propiedad/:id/*', '/propiedades/:id/*', '/ficha/:id/*'], (req, res, next) => {
+// Ruta principal para rastreadores sociales y clientes web directos (tanto query ?ficha= como path /propiedad/:id y /blog/:slug)
+app.get(['/', '/index.html', '/blog', '/blog/:slug', '/propiedad/:id', '/propiedades/:id', '/ficha/:id', '/propiedad/:id/*', '/propiedades/:id/*', '/ficha/:id/*'], (req, res, next) => {
   const isSocialCrawler = /facebookexternalhit|facebot|whatsapp|twitterbot|linkedinbot|telegrambot|slackbot|discordbot|googlebot/i.test(req.headers['user-agent'] || '');
   const isHtmlRequest = Boolean(req.accepts && req.accepts('html'));
-  if ((req.params as any)?.id || req.query.ficha || req.query.propiedad || req.query.asesor || req.query.agente || req.query.vcard || req.query.card || isSocialCrawler || isHtmlRequest) {
+  if ((req.params as any)?.id || (req.params as any)?.slug || req.path.startsWith('/blog') || req.query.ficha || req.query.propiedad || req.query.asesor || req.query.agente || req.query.vcard || req.query.card || isSocialCrawler || isHtmlRequest) {
     return renderAppHtml(req, res);
   }
   return next();

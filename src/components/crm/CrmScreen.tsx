@@ -161,6 +161,7 @@ import { MarketingAiStudioView } from './marketing/MarketingAiStudioView';
 import { CrmSidebarNav, CrmTabId } from './CrmSidebarNav';
 import { AdvisorAccessSecurityManager } from './AdvisorAccessSecurityManager';
 import { CrmCommunicationWallView } from './CrmCommunicationWallView';
+import { BlogManagerView } from './BlogManagerView';
 import { isTitularUser, canEditProperty, canReassignProperty } from '../../utils/crmPermissions';
 import { CrmWhatsAppInboxSubmodule } from './CrmWhatsAppInboxSubmodule';
 import { CrmBotEvaluationLab } from './CrmBotEvaluationLab';
@@ -215,6 +216,7 @@ export const CrmScreen: React.FC<CrmScreenProps> = ({
         'drive',
         'marca',
         'dominio',
+        'blog_seo',
         'usuarios_seguridad',
         'cma',
         'ia_copilot',
@@ -248,6 +250,7 @@ export const CrmScreen: React.FC<CrmScreenProps> = ({
     const titularOnlyTabs = new Set<string>([
       'marca',
       'dominio',
+      'blog_seo',
       'usuarios_seguridad',
       'ia_copilot',
       'laboratorio_ia',
@@ -1209,6 +1212,8 @@ export const CrmScreen: React.FC<CrmScreenProps> = ({
                   ? 'Usuarios, Accesos & Emergencia'
                   : activeTab === 'dominio'
                   ? 'Dominio Propio'
+                  : activeTab === 'blog_seo'
+                  ? 'Blog & Artículos SEO'
                   : activeTab === 'cma'
                   ? 'CMA • Tasación Mercado'
                   : activeTab === 'resumen'
@@ -4227,6 +4232,17 @@ export const CrmScreen: React.FC<CrmScreenProps> = ({
         {activeTab === 'dominio' && isTitular && (
           <ErrorBoundary fallbackTitle="Inconveniente en Conexión de Dominio">
             <DomainManager />
+          </ErrorBoundary>
+        )}
+
+        {/* Tab Blog & Artículos SEO (Multi-instancia Aislado, Exclusivo Titular) */}
+        {activeTab === 'blog_seo' && isTitular && (
+          <ErrorBoundary fallbackTitle="Inconveniente en Blog & Artículos SEO">
+            <BlogManagerView
+              properties={safePropertiesList}
+              isHubSpotAvailable={false}
+              onShowToast={(msg) => showToast(msg)}
+            />
           </ErrorBoundary>
         )}
 
