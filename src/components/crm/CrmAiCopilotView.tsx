@@ -36,6 +36,7 @@ import {
   fetchSessionsFromFirestore,
 } from '../../services/chatMemoryService';
 import { CrmConversationAnalyzerView } from './CrmConversationAnalyzerView';
+import { GeminiConnectorSettingsCard } from './GeminiConnectorSettingsCard';
 
 interface CrmAiCopilotViewProps {
   properties: Property[];
@@ -160,7 +161,7 @@ export const CrmAiCopilotView: React.FC<CrmAiCopilotViewProps> = ({
   const [selectedModel, setSelectedModel] = useState<string>('gemini-3.8-flash');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const [activeMode, setActiveMode] = useState<'copilot' | 'analyzer'>('copilot');
+  const [activeMode, setActiveMode] = useState<'copilot' | 'analyzer' | 'connector'>('copilot');
 
   // Sincronización dinámica de Marca y Asesor en sesión abierta
   useEffect(() => {
@@ -432,6 +433,19 @@ export const CrmAiCopilotView: React.FC<CrmAiCopilotViewProps> = ({
 
           <button
             type="button"
+            onClick={() => setActiveMode('connector')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              activeMode === 'connector'
+                ? 'bg-gradient-to-r from-[#D4AF37] to-amber-500 text-black font-bold shadow-sm'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-raised)]'
+            }`}
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            <span>Conector Google Gemini (MCP) & Control Total</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveMode('analyzer')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
               activeMode === 'analyzer'
@@ -445,11 +459,17 @@ export const CrmAiCopilotView: React.FC<CrmAiCopilotViewProps> = ({
         </div>
 
         <div className="text-[11px] text-[var(--text-secondary)] hidden sm:block pr-3 font-mono">
-          {activeMode === 'copilot' ? 'Modo Interactivo Asesor' : 'Esquema JSON Estricto para WhatsApp / Messenger'}
+          {activeMode === 'connector'
+            ? 'Conexión Permanente MCP + OAuth 2.0 (App Google Gemini)'
+            : activeMode === 'copilot'
+            ? 'Modo Interactivo Asesor'
+            : 'Esquema JSON Estricto para WhatsApp / Messenger'}
         </div>
       </div>
 
-      {activeMode === 'analyzer' ? (
+      {activeMode === 'connector' ? (
+        <GeminiConnectorSettingsCard />
+      ) : activeMode === 'analyzer' ? (
         <CrmConversationAnalyzerView />
       ) : (
         <>

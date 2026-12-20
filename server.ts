@@ -25,6 +25,7 @@ import { registerGoogleDriveOAuthRoutes } from "./src/services/googleDriveServer
 import { registerCrmWallRoutes, recordPropertyCreatedNews } from "./src/services/crmWallServer";
 import { registerRealtimeSyncRoutes, broadcastRealtimeEvent } from "./src/services/crmRealtimeServer";
 import { registerSiteAnalyticsRoutes } from "./src/services/siteAnalyticsServer";
+import { registerGeminiMcpConnectorRoutes } from "./src/services/geminiMcpConnectorServer";
 import { registerSaasBillingRoutes } from "./server/saasBilling";
 import {
   loadBlogPostsFromDisk,
@@ -1133,6 +1134,113 @@ registerSiteAnalyticsRoutes(app, {
   getSettings: () => cachedAgencySettings,
   resolveActor: (req, settings) => crmResolveActor(req, settings),
   isPinAuthorized: (req) => isPinAuthorized(req),
+});
+
+// Conector Permanente Google Gemini (MCP StreamableHTTP + OAuth 2.0 + Function Calling CRM)
+registerGeminiMcpConnectorRoutes(app, {
+  getSettings: () => cachedAgencySettings,
+  getClients: () => cachedClientsList,
+  saveClients: () => scheduleSaveClientsToDisk(),
+  getProperties: () => cachedPropertiesList,
+  saveProperties: () => {
+    atomicWriteJsonSync(PROPERTIES_FILE, {
+      properties: cachedPropertiesList,
+      initialized: true,
+      updatedAt: new Date().toISOString(),
+    });
+  },
+  getConversations: () => Array.from(capturedLiveConversations.values()),
+  findConversationByPhone: (phone: string) => findExistingWaConversation(phone),
+  recordOutgoingWhatsAppMessage: (phone: string, text: string, advisorId = "agent-director") => {
+    const cleanPhone = String(phone || "").replace(/\D/g, "");
+    const canon = cleanPhone.length === 8 ? `506${cleanPhone}` : cleanPhone;
+    const convId = `wa-live-${canon}`;
+    const dtCR = formatDateTimeForCostaRica();
+    const msgObj: StoredWaMessage = {
+      id: `msg-gemini-${Date.now()}`,
+      remitente: "ASESOR",
+      texto: String(text || "").trim(),
+      timestamp: dtCR.timestamp,
+      dia: dtCR.dia,
+      hora: dtCR.hora,
+      diaSemana: dtCR.diaSemana,
+      fechaHoraLegible: dtCR.fechaHoraLegible,
+    };
+    let conv = findExistingWaConversation(canon);
+    if (!conv) {
+      const ci = resolveContactInfo(canon, true);
+      conv = {
+        id: convId,
+        clientNombre: ci.name,
+        clientTelefono: `+${canon}`,
+        agencyWhatsappNumber: cachedAgencySettings?.generalWhatsapp || "50670255586",
+        agencyAdvisorName: ci.asesorResponsable || "Director Inmobiliario",
+        advisorId,
+        fechaCaptura: dtCR.timestamp,
+        ultimaActualizacion: dtCR.timestamp,
+        dia: dtCR.dia,
+        hora: dtCR.hora,
+        diaSemana: dtCR.diaSemana,
+        fechaHoraLegible: dtCR.fechaHoraLegible,
+        origen: "GEMINI_ASSISTANT",
+        estadoCrm: "CAPTURADO",
+        pausedByHuman: true,
+        mensajes: [msgObj],
+      };
+      capturedLiveConversations.set(convId, conv);
+    } else {
+      appendUniqueWaMessage(conv.mensajes, msgObj);
+      conv.ultimaActualizacion = dtCR.timestamp;
+      conv.dia = dtCR.dia;
+      conv.hora = dtCR.hora;
+      conv.fechaHoraLegible = dtCR.fechaHoraLegible;
+    }
+    const lastClientMsg = conv.mensajes.slice().reverse().find((m: any) => m.remitente === "CLIENTE")?.texto || "";
+    autoRegisterClientFromWhatsAppServer(conv, lastClientMsg);
+    scheduleSavePersistedConversations();
+  },
+  sendWhatsAppMessage: (advisorId: string, toPhone: string, text: string) =>
+    sendWhatsAppMessageFromAdvisor(advisorId, toPhone, text, "MANUAL_CRM"),
+  getWhatsAppStatus: () => {
+    const inst = getBaileysInstance("agent-director");
+    return {
+      connected: Boolean(inst && inst.status === "CONNECTED"),
+      phone: inst?.phone || cachedAgencySettings?.generalWhatsapp || "",
+    };
+  },
+  getCalendarEvents: () => liveCrmCalendarEvents,
+  saveCalendarEvents: () => persistCalendarEventsToDisk(),
+  getBlogPosts: () => cachedBlogPostsList,
+  saveBlogPost: (draft: any) => {
+    const now = new Date().toISOString();
+    const slug = slugifyBlogTitle(draft.slug || draft.title || "articulo");
+    const post: ServerBlogPost = {
+      id: `blog-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      slug,
+      title: String(draft.title || "Artículo").trim(),
+      metaDescription: String(draft.contentHtml || "").replace(/<[^>]+>/g, " ").trim().slice(0, 155),
+      category: String(draft.category || "Guía Inmobiliaria"),
+      tags: [],
+      contentHtml: String(draft.contentHtml || ""),
+      authorName: cachedAgencySettings?.agencyName || "Dirección Inmobiliaria",
+      readingTimeMin: estimateReadingTimeMin(String(draft.contentHtml || "")),
+      status: draft.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+      featured: false,
+      relatedPropertyIds: [],
+      viewsCount: 0,
+      publishedAt: draft.status === "PUBLISHED" ? now : undefined,
+      createdAt: now,
+      updatedAt: now,
+    };
+    cachedBlogPostsList.unshift(post);
+    saveBlogPostsToDisk(BLOG_POSTS_FILE, cachedBlogPostsList);
+    return post;
+  },
+  getEmailAccountsMap: () => loadAdvisorEmailsMap(),
+  resolveActor: (req, settings) => crmResolveActor(req, settings),
+  isPinAuthorized: (req) => isPinAuthorized(req),
+  broadcastRealtime: (entity, payload) => broadcastRealtimeEvent(entity as any, payload),
+  instanceKey: INSTANCE_KEY,
 });
 
 // Listar artículos del blog (público: solo PUBLISHED; CRM con ?includeDrafts=1: todos)
