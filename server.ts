@@ -17144,14 +17144,75 @@ async function generateAdvisorWhatsAppReply(
     }
   }
 
-  // Formatear los últimos 16 mensajes para un contexto conversacional amplio y completo
+  // Formatear los últimos 24 mensajes reales para un contexto conversacional profundo y limpio
   const formattedHistory = previousTurns
-    .slice(-16)
+    .filter((m) => !isSyntheticWhatsAppMessage(m))
+    .slice(-24)
     .map((m) => {
       const role = m.remitente === "CLIENTE" ? (currentClientName || conv.clientNombre || "Cliente") : `Tú (${advisorName})`;
       return `${role}: "${m.texto}"`;
     })
     .join("\n");
+
+  // === MEMORIA EXTENDIDA SEGURA DEL CLIENTE ACTUAL (SOLO DATOS PROPIOS + CONOCIMIENTO DE APOYO) ===
+  const clientDigits8 = String(conv.clientTelefono || "").replace(/\D/g, "").slice(-8);
+  const linkedClientRecord = cachedClientsList.find((c: any) => {
+    if (!c) return false;
+    if (conv.clientId && String(c.id) === String(conv.clientId)) return true;
+    const c8 = String(c.telefono || "").replace(/\D/g, "").slice(-8);
+    return clientDigits8.length === 8 && c8 === clientDigits8;
+  });
+
+  const clientProfileLines: string[] = [];
+  if (linkedClientRecord) {
+    if (linkedClientRecord.presupuesto) {
+      clientProfileLines.push(`- Presupuesto registrado del cliente: ${linkedClientRecord.moneda === "CRC" ? "₡" : "$"}${Number(linkedClientRecord.presupuesto).toLocaleString()}`);
+    }
+    if (linkedClientRecord.zonaDeseada) clientProfileLines.push(`- Zona de interés previa: ${linkedClientRecord.zonaDeseada}`);
+    if (linkedClientRecord.tipoPropiedad) clientProfileLines.push(`- Tipo de inmueble previo: ${linkedClientRecord.tipoPropiedad}`);
+    if (linkedClientRecord.habitacionesReq) clientProfileLines.push(`- Habitaciones requeridas: ${linkedClientRecord.habitacionesReq}`);
+    if (linkedClientRecord.formaPago) clientProfileLines.push(`- Forma de pago mencionada: ${linkedClientRecord.formaPago}`);
+    if (Array.isArray(linkedClientRecord.propiedadesCompartidas) && linkedClientRecord.propiedadesCompartidas.length > 0) {
+      const sharedSummary = linkedClientRecord.propiedadesCompartidas
+        .slice(-6)
+        .map((sp: any) => `[${sp.propertyRef || sp.propertyId}] ${sp.propertyTitle || "Inmueble"} (${sp.status || "ENVIADA"})`)
+        .join("; ");
+      clientProfileLines.push(`- Propiedades ya enviadas/vistas por ESTE cliente (NO repetir si ya las vio o descartó): ${sharedSummary}`);
+    }
+  }
+
+  // Citas agendadas EXCLUSIVAMENTE de este cliente (nunca de terceros)
+  const clientOwnEvents = (liveCrmCalendarEvents || [])
+    .filter((ev: any) => {
+      if (!ev || ev.estado === "CANCELADA" || ev.tipo === "SEGUIMIENTO_PROSPECTO_WHATSAPP") return false;
+      const ev8 = String(ev.clienteTelefono || ev.clientPhone || "").replace(/\D/g, "").slice(-8);
+      return clientDigits8.length === 8 && ev8 === clientDigits8;
+    })
+    .slice(0, 4)
+    .map((ev: any) => `- ${ev.date || ev.fecha || ""} ${ev.time || ev.hora || ""}: ${ev.title || ev.titulo || "Visita"} (${ev.status || ev.estado || "CONFIRMADA"})`);
+
+  // Guías publicadas del Blog (solo como conocimiento de apoyo si el cliente pregunta un tema relacionado)
+  const blogOrigin = cachedAgencySettings?.customDomain
+    ? `https://${String(cachedAgencySettings.customDomain).replace(/^https?:\/\//i, "").replace(/\/+$/, "")}`
+    : "";
+  const publishedBlogGuides = (cachedBlogPostsList || [])
+    .filter((b: any) => b && b.status === "PUBLISHED")
+    .slice(0, 8)
+    .map((b: any) => `- "${b.title}" (${b.category || "Guía"})${blogOrigin ? ` -> ${blogOrigin}/blog/${encodeURIComponent(b.slug)}` : ""}`);
+
+  const extendedMemoryBlock = [
+    clientProfileLines.length > 0
+      ? `MEMORIA DEL CLIENTE ACTUAL (uso interno para continuidad, NO revelar notas internas ni comisiones):\n${clientProfileLines.join("\n")}`
+      : "",
+    clientOwnEvents.length > 0
+      ? `CITAS AGENDADAS DE ESTE MISMO CLIENTE (SOLO mencionar si el cliente pregunta por su cita; NUNCA enviar resumen no solicitado):\n${clientOwnEvents.join("\n")}`
+      : "",
+    publishedBlogGuides.length > 0
+      ? `GUÍAS PUBLICADAS EN EL BLOG DE LA AGENCIA (usar SOLO si el cliente hace una pregunta técnica relacionada; PROHIBIDO enviar resúmenes o enlaces de blog si no preguntó sobre ese tema):\n${publishedBlogGuides.join("\n")}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
   // Diagnóstico del catálogo y del contexto del inmueble consultado
   const allCatalogProps = getAllCatalogProperties();
@@ -17465,7 +17526,7 @@ EN CUALQUIERA DE ESTOS CASOS POSITIVOS, TU RESPUESTA AL CLIENTE DEBE SER EXACTAM
 
 ---
 
-HISTORIAL PREVIO:
+${extendedMemoryBlock ? `${extendedMemoryBlock}\n\n---\n\n` : ""}HISTORIAL PREVIO:
 ${formattedHistory || "Inicio de chat."}
 
 ÚLTIMO MENSAJE DEL CLIENTE:
@@ -20509,13 +20570,36 @@ registerWhatsAppMessageHandler(async (advisorId, m, sock) => {
       // Disparar análisis conversacional inteligente en segundo plano (IA Copiloto CRM)
       triggerBackgroundConversationAnalysis(conv, cleanPhone);
 
-      // 1. Verificar si el bot está en modo Copiloto Silencioso o si el chat está pausado por humano
+      // 1. Verificar si el bot está en modo Copiloto Silencioso, pausado por humano o si el contacto es Asesor Colega
       const isBotSilent = isWhatsAppBotSilent();
       const ramCheck = isChatPausedInRam(remoteJid);
-      if (isBotSilent || ramCheck.pausado) {
+      const matchedClientForGuard = cachedClientsList.find((c: any) => {
+        if (!c) return false;
+        const c8 = String(c.telefono || "").replace(/\D/g, "").slice(-8);
+        return c8.length === 8 && cleanPhone.slice(-8) === c8;
+      });
+      const isColleagueContact = Boolean(
+        matchedClientForGuard &&
+          (matchedClientForGuard.esAsesorExterno ||
+            matchedClientForGuard.categoria === "ASESOR_COLEGA" ||
+            matchedClientForGuard.rolContacto === "COLEGA")
+      );
+      if (isBotSilent || ramCheck.pausado || isColleagueContact) {
         conv.pausedByHuman = true;
-        if (ramCheck.motivo) conv.motivoPausa = ramCheck.motivo;
-        console.log(`[Baileys Engine] ⏸️ ${isBotSilent ? "Modo Copiloto Silencioso (Solo Captura CRM)" : "Modo humano"}. El bot guarda silencio absoluto y la IA analiza en segundo plano.`);
+        if (isColleagueContact) {
+          conv.motivoPausa = "Asesor Colega (solo captura CRM, atención manual)";
+        } else if (ramCheck.motivo) {
+          conv.motivoPausa = ramCheck.motivo;
+        }
+        console.log(
+          `[Baileys Engine] ⏸️ ${
+            isColleagueContact
+              ? "Asesor Colega detectado (solo captura CRM)"
+              : isBotSilent
+              ? "Modo Copiloto Silencioso (Solo Captura CRM)"
+              : "Modo humano"
+          }. El bot guarda silencio absoluto y la IA analiza en segundo plano.`
+        );
         continue;
       }
 
