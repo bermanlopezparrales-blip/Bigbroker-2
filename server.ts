@@ -26,6 +26,7 @@ import { registerCrmWallRoutes, recordPropertyCreatedNews } from "./src/services
 import { registerRealtimeSyncRoutes, broadcastRealtimeEvent } from "./src/services/crmRealtimeServer";
 import { registerSiteAnalyticsRoutes } from "./src/services/siteAnalyticsServer";
 import { registerGeminiMcpConnectorRoutes } from "./src/services/geminiMcpConnectorServer";
+import { registerBackupResilienceRoutes } from "./src/services/backupResilienceServer";
 import { registerSaasBillingRoutes } from "./server/saasBilling";
 import {
   loadBlogPostsFromDisk,
@@ -1131,6 +1132,14 @@ let cachedBlogPostsList: ServerBlogPost[] = loadBlogPostsFromDisk(BLOG_POSTS_FIL
 // Analítica Avanzada por Instancia: Geolocalización (País/Ciudad), Áreas, Mapa de Calor y Blog
 registerSiteAnalyticsRoutes(app, {
   getBlogPosts: () => cachedBlogPostsList,
+  getSettings: () => cachedAgencySettings,
+  resolveActor: (req, settings) => crmResolveActor(req, settings),
+  isPinAuthorized: (req) => isPinAuthorized(req),
+});
+
+// Motor de Blindaje, Respaldo Automático Local (12h) y Migración 1-Clic (0% Firebase / 0% dependencia R2)
+registerBackupResilienceRoutes(app, {
+  instanceKey: INSTANCE_KEY,
   getSettings: () => cachedAgencySettings,
   resolveActor: (req, settings) => crmResolveActor(req, settings),
   isPinAuthorized: (req) => isPinAuthorized(req),

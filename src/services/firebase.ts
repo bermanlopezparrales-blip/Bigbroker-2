@@ -7,30 +7,39 @@ import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut,
-  onAuthStateChanged,
+  onAuthStateChanged as firebaseOnAuthStateChanged,
   User,
   updateProfile,
 } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc } from 'firebase/firestore';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
 import firebaseConfigData from '../../firebase-applet-config.json';
 
-// Initialize Firebase App
-const app = !getApps().length ? initializeApp(firebaseConfigData) : getApp();
+// ══════════════════════════════════════════════════════════════════════════════
+// MODO 0% DEPENDENCIA DE FIREBASE / GOOGLE CLOUD (ACTIVO POR DEFECTO)
+// Todas las operaciones del CRM corren 100% sobre el servidor propio + Supabase
+// + respaldos locales. Solo se inicializa Firebase si VITE_ENABLE_FIREBASE=true.
+// ══════════════════════════════════════════════════════════════════════════════
+export const IS_FIREBASE_ENABLED =
+  typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_ENABLE_FIREBASE === 'true';
 
-export const auth = getAuth(app);
+const app = IS_FIREBASE_ENABLED
+  ? (!getApps().length ? initializeApp(firebaseConfigData) : getApp())
+  : null;
 
-// Use specified database ID if present, otherwise default database
+export const auth: any = IS_FIREBASE_ENABLED && app ? getAuth(app) : null;
+
 const customDbId = (firebaseConfigData as Record<string, any>).firestoreDatabaseId;
-export const db = customDbId
-  ? getFirestore(app, customDbId)
-  : getFirestore(app);
+export const db: any =
+  IS_FIREBASE_ENABLED && app
+    ? (customDbId ? getFirestore(app, customDbId) : getFirestore(app))
+    : null;
 
-// Standard Google Provider without invasive permission scopes.
-// Grants fast, simple, and safe 1-click Google authentication (name, email, photo)
-const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({
-  prompt: 'select_account',
-});
+const googleProvider = IS_FIREBASE_ENABLED ? new GoogleAuthProvider() : null;
+if (googleProvider) {
+  googleProvider.setCustomParameters({
+    prompt: 'select_account',
+  });
+}
 
 // In-memory & Persistent token cache for optional Drive file management
 let cachedDriveAccessToken: string | null = null;
@@ -91,6 +100,9 @@ export function cleanFirestoreData<T>(obj: T): T {
  * Connect Google Drive on-demand with minimal file-only scope (only when user explicitly connects in Drive tab)
  */
 export async function connectGoogleDrive(): Promise<{ user: User; accessToken: string }> {
+  if (!IS_FIREBASE_ENABLED || !auth) {
+    throw new Error('Firebase desactivado (modo 100% independiente). Usa la conexión OAuth nativa de Google Drive en el módulo Drive.');
+  }
   const driveProvider = new GoogleAuthProvider();
   driveProvider.addScope('https://www.googleapis.com/auth/drive.file');
   driveProvider.addScope('https://www.googleapis.com/auth/drive');
@@ -110,6 +122,9 @@ export async function connectGoogleDrive(): Promise<{ user: User; accessToken: s
  * Sign in with Google (Gmail)
  */
 export async function signInWithGoogle(): Promise<User> {
+  if (!IS_FIREBASE_ENABLED || !auth || !googleProvider) {
+    throw new Error('Inicio de sesión independiente activo: ingresa con tu correo y contraseña de asesor del CRM.');
+  }
   const result = await signInWithPopup(auth, googleProvider);
   const user = result.user;
 
@@ -118,23 +133,24 @@ export async function signInWithGoogle(): Promise<User> {
     cachedDriveAccessToken = credential.accessToken;
   }
 
-  // Persist or update user profile in Firestore
-  try {
-    const userRef = doc(db, 'users', user.uid);
-    await setDoc(
-      userRef,
-      {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName || user.email?.split('@')[0] || 'Asesor Inmobiliario',
-        photoURL: user.photoURL || null,
-        lastLogin: new Date().toISOString(),
-        role: 'agent',
-      },
-      { merge: true }
-    );
-  } catch (err) {
-    console.warn('Could not save user profile to Firestore:', err);
+  if (db) {
+    try {
+      const userRef = doc(db, 'users', user.uid);
+      await setDoc(
+        userRef,
+        {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName || user.email?.split('@')[0] || 'Asesor Inmobiliario',
+          photoURL: user.photoURL || null,
+          lastLogin: new Date().toISOString(),
+          role: 'agent',
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('Could not save user profile to Firestore:', err);
+    }
   }
 
   return user;
@@ -144,57 +160,27 @@ export async function signInWithGoogle(): Promise<User> {
  * Sign in with Email & Password
  */
 export async function signInWithEmail(email: string, pass: string): Promise<User> {
-  const result = await signInWithEmailAndPassword(auth, email.trim(), pass);
-  const user = result.user;
-
-  try {
-    const userRef = doc(db, 'users', user.uid);
-    await setDoc(
-      userRef,
-      {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName || user.email?.split('@')[0] || 'Asesor Inmobiliario',
-        lastLogin: new Date().toISOString(),
-      },
-      { merge: true }
-    );
-  } catch (err) {
-    console.warn('Could not update last login:', err);
+  if (!IS_FIREBASE_ENABLED || !auth) {
+    throw new Error('Autenticación independiente del servidor CRM activa.');
   }
-
-  return user;
+  const result = await signInWithEmailAndPassword(auth, email.trim(), pass);
+  return result.user;
 }
 
 /**
  * Register new user with Email & Password
  */
 export async function registerWithEmail(email: string, pass: string, name?: string): Promise<User> {
+  if (!IS_FIREBASE_ENABLED || !auth) {
+    throw new Error('Registro administrado por el Asesor Titular en el servidor CRM.');
+  }
   const result = await createUserWithEmailAndPassword(auth, email.trim(), pass);
   const user = result.user;
-
   if (name && name.trim()) {
     try {
       await updateProfile(user, { displayName: name.trim() });
-    } catch (e) {
-      console.warn('Error updating profile displayName:', e);
-    }
+    } catch (_) {}
   }
-
-  try {
-    const userRef = doc(db, 'users', user.uid);
-    await setDoc(userRef, {
-      uid: user.uid,
-      email: user.email,
-      displayName: name?.trim() || user.email?.split('@')[0] || 'Asesor Inmobiliario',
-      createdAt: new Date().toISOString(),
-      lastLogin: new Date().toISOString(),
-      role: 'agent',
-    });
-  } catch (err) {
-    console.warn('Could not save new user document:', err);
-  }
-
   return user;
 }
 
@@ -202,6 +188,7 @@ export async function registerWithEmail(email: string, pass: string, name?: stri
  * Send password reset email
  */
 export async function resetUserPassword(email: string): Promise<void> {
+  if (!IS_FIREBASE_ENABLED || !auth) return;
   await sendPasswordResetEmail(auth, email.trim());
 }
 
@@ -210,8 +197,17 @@ export async function resetUserPassword(email: string): Promise<void> {
  */
 export async function logOut(): Promise<void> {
   cachedDriveAccessToken = null;
-  await signOut(auth);
+  if (!IS_FIREBASE_ENABLED || !auth) return;
+  try {
+    await signOut(auth);
+  } catch (_) {}
 }
 
-export { onAuthStateChanged };
+export function onAuthStateChanged(authInstance: any, callback: (user: User | null) => void): () => void {
+  if (!IS_FIREBASE_ENABLED || !authInstance) {
+    callback(null);
+    return () => {};
+  }
+  return firebaseOnAuthStateChanged(authInstance, callback);
+}
 export type { User };

@@ -35,6 +35,9 @@ function getInstancePrefix(): string {
 
 export function getCloudStorageStatus(): CloudStorageStatus {
   const explicit = String(process.env.CLOUD_STORAGE_PROVIDER || "").toLowerCase().trim();
+  if (explicit === "local" || String(process.env.STORAGE_MODE || "").toLowerCase().trim() === "local") {
+    return { provider: "local", configured: true };
+  }
 
   const hasR2OrS3 = Boolean(
     process.env.CLOUD_STORAGE_BUCKET &&

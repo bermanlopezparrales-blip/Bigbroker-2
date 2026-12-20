@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { CrmAdvisorAccount, AgencyAgent } from '../../types';
 import { useAgencySettings } from '../../context/AgencySettingsContext';
+import { BackupResilienceCard } from './BackupResilienceCard';
 
 interface AccountStats {
   id: string;
@@ -842,6 +843,9 @@ export const AdvisorAccessSecurityManager: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Blindaje de Datos, 0% Firebase, Respaldos Automáticos y Migración 1-Clic */}
+      <BackupResilienceCard />
     </div>
   );
 };
